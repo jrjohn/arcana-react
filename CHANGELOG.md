@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.6](https://github.com/jrjohn/arcana-react/compare/v1.2.5...v1.2.6) (2026-11-28)
+
+
+### Bug Fixes
+
+* **deps:** update dependency eslint to v10.16.0 ([#274](https://github.com/jrjohn/arcana-react/issues/274)) ([6a78a12](https://github.com/jrjohn/arcana-react/commit/6a78a12ba089e00e81d89a8f7812aabe39976a98))
+
 ## [1.2.5](https://github.com/jrjohn/arcana-react/compare/v1.2.4...v1.2.5) (2026-11-27)
 
 
