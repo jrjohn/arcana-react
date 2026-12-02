@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.7](https://github.com/jrjohn/arcana-react/compare/v1.2.6...v1.2.7) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** cross-spawn 7.0.6 → 7.1.2(CVE-2026-137199,CVSS 9.2,safe-qube 擋下) ([7b2ffc5](https://github.com/jrjohn/arcana-react/commit/7b2ffc5af54a5f5f0310abea4cd5984573322c45))
+* **deps:** cross-spawn 7.1.2(CVE-2026-137199) ([#281](https://github.com/jrjohn/arcana-react/issues/281)) ([7b2ffc5](https://github.com/jrjohn/arcana-react/commit/7b2ffc5af54a5f5f0310abea4cd5984573322c45))
+
 ## [1.2.6](https://github.com/jrjohn/arcana-react/compare/v1.2.5...v1.2.6) (2026-11-28)
 
 
