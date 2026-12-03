@@ -5,7 +5,7 @@
 [![Architecture Rating](.github/badges/architecture-rating-9-2-10-gold-svg-14cd4a12.svg)](#architecture-evaluation)
 [![React](.github/badges/react-19-3-1-61dafb-e01a63b2.svg)](https://react.dev/)
 [![TypeScript](.github/badges/typescript-6-0-3-3178c6-eda2b83b.svg)](https://www.typescriptlang.org/)
-[![Vite](.github/badges/vite-8-4-0-646cff-3ad7734f.svg)](https://vitejs.dev/)
+[![Vite](.github/badges/vite-8-4-1-646cff-8742a07d.svg)](https://vitejs.dev/)
 [![License](.github/badges/license-mit-green-svg-8fe252f7.svg)](LICENSE)
 
 <!-- agent-managed badges START -->
