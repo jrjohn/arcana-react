@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.9](https://github.com/jrjohn/arcana-react/compare/v1.2.8...v1.2.9) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @vitejs/plugin-react to v6.3.1 ([#287](https://github.com/jrjohn/arcana-react/issues/287)) ([d82a5b1](https://github.com/jrjohn/arcana-react/commit/d82a5b1b27e4c6fe02de121b2f5e27d9edcc90fc))
+* **deps:** update dependency vite to v8.4.1 ([#288](https://github.com/jrjohn/arcana-react/issues/288)) ([cde1571](https://github.com/jrjohn/arcana-react/commit/cde15713628dfb3261d048f4d81626b9507f535d))
+
 ## [1.2.8](https://github.com/jrjohn/arcana-react/compare/v1.2.7...v1.2.8) (2026-12-02)
 
 
