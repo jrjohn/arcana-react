@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.10](https://github.com/jrjohn/arcana-react/compare/v1.2.9...v1.2.10) (2026-12-03)
+
+
+### Bug Fixes
+
+* **security:** safe-qube 84.6 → 99.8 ([#290](https://github.com/jrjohn/arcana-react/issues/290)) ([5769e19](https://github.com/jrjohn/arcana-react/commit/5769e19b1b4977ccf7bde82d0482345a28535668))
+
 ## [1.2.9](https://github.com/jrjohn/arcana-react/compare/v1.2.8...v1.2.9) (2026-12-03)
 
 
