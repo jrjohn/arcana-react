@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.11](https://github.com/jrjohn/arcana-react/compare/v1.2.10...v1.2.11) (2026-12-06)
+
+
+### Bug Fixes
+
+* **image:** 1/26 → 0/0 critical/high ([#292](https://github.com/jrjohn/arcana-react/issues/292)) ([01e9263](https://github.com/jrjohn/arcana-react/commit/01e92634ba87922e89a805b55024eaad63d5abfa))
+* **image:** runtime 基底補 apk upgrade,critical/high 1/26 → 0/0 ([01e9263](https://github.com/jrjohn/arcana-react/commit/01e92634ba87922e89a805b55024eaad63d5abfa))
+
 ## [1.2.10](https://github.com/jrjohn/arcana-react/compare/v1.2.9...v1.2.10) (2026-12-03)
 
 
