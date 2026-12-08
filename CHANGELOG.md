@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.12](https://github.com/jrjohn/arcana-react/compare/v1.2.11...v1.2.12) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** update dependency typescript-eslint to v8.75.0 ([#295](https://github.com/jrjohn/arcana-react/issues/295)) ([760d5e0](https://github.com/jrjohn/arcana-react/commit/760d5e0063f6066ba57f7344db924c46a223e860))
+
 ## [1.2.11](https://github.com/jrjohn/arcana-react/compare/v1.2.10...v1.2.11) (2026-12-06)
 
 
