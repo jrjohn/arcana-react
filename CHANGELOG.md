@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.13](https://github.com/jrjohn/arcana-react/compare/v1.2.12...v1.2.13) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** update dependency vite to v8.4.2 ([#298](https://github.com/jrjohn/arcana-react/issues/298)) ([b346792](https://github.com/jrjohn/arcana-react/commit/b346792c00c9b93b5222255fc230df360cefe829))
+
 ## [1.2.12](https://github.com/jrjohn/arcana-react/compare/v1.2.11...v1.2.12) (2026-12-08)
 
 
