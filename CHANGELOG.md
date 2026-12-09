@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.14](https://github.com/jrjohn/arcana-react/compare/v1.2.13...v1.2.14) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** update dependency sass to v1.109.0 ([#300](https://github.com/jrjohn/arcana-react/issues/300)) ([a30a863](https://github.com/jrjohn/arcana-react/commit/a30a863754da5029eb70b1ec4482b5c69af30dc5))
+
 ## [1.2.13](https://github.com/jrjohn/arcana-react/compare/v1.2.12...v1.2.13) (2026-12-08)
 
 
