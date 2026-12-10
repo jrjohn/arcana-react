@@ -58,6 +58,16 @@ function fakeResponse<T>(data: T, status = 200) {
 
 // Import AFTER mocks
 import { apiService } from './apiService'
+import { APP_CONSTANTS } from '@/app/core/constants/app.constants'
+
+const responseErrorHandler = mockClient.interceptors.response.use.mock.calls[0]?.[1] as (
+  e: unknown
+) => Promise<never>
+
+// Interceptors registered by the constructor — captured before beforeEach clears mock calls
+const registeredRequestInterceptors = mockClient.interceptors.request.use.mock.calls.map(
+  (c: unknown[]) => c[0] as (cfg: { headers: Record<string, string> }) => { headers: Record<string, string> }
+)
 
 describe('ApiService', () => {
   beforeEach(() => {
@@ -240,6 +250,67 @@ describe('ApiService', () => {
   // ==========================================================================
   // Interceptor registration
   // ==========================================================================
+  describe('request ID tracking', () => {
+    it('stamps a unique UUID X-Request-ID header on every request', () => {
+      const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+      const stamp = (): string | undefined => {
+        for (const fn of registeredRequestInterceptors) {
+          let out: { headers: Record<string, string> } | undefined
+          try {
+            out = fn({ headers: {} })
+          } catch {
+            continue
+          }
+          const id = out?.headers?.['X-Request-ID']
+          if (id) return id
+        }
+        return undefined
+      }
+      const ids = ['11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222']
+      const spy = vi.spyOn(globalThis.crypto, 'randomUUID')
+      spy.mockReturnValueOnce(ids[0] as `${string}-${string}-${string}-${string}-${string}`)
+      spy.mockReturnValueOnce(ids[1] as `${string}-${string}-${string}-${string}-${string}`)
+      const a = stamp()
+      const b = stamp()
+      spy.mockRestore()
+      expect(a).toMatch(uuidRe)
+      expect(a).toBe(ids[0])
+      expect(b).toBe(ids[1])
+    })
+  })
+
+  describe('auth token management', () => {
+    it('attaches the localStorage token as a Bearer Authorization header', () => {
+      vi.mocked(localStorage.getItem).mockImplementation((k: string) =>
+        k === APP_CONSTANTS.STORAGE_KEYS.AUTH_TOKEN ? 'tok-123' : null
+      )
+      const auths = registeredRequestInterceptors
+        .map((fn) => {
+          try {
+            return fn({ headers: {} }).headers?.Authorization
+          } catch {
+            return undefined
+          }
+        })
+        .filter(Boolean)
+      expect(auths).toContain('Bearer tok-123')
+    })
+  })
+
+  describe('401 handling', () => {
+    it('clears stored token and user and dispatches auth:unauthorized on 401', async () => {
+      const listener = vi.fn()
+      globalThis.addEventListener('auth:unauthorized', listener)
+      await expect(
+        responseErrorHandler({ response: { status: 401, data: {} }, config: {}, message: '' })
+      ).rejects.toBeDefined()
+      expect(localStorage.removeItem).toHaveBeenCalledWith(APP_CONSTANTS.STORAGE_KEYS.AUTH_TOKEN)
+      expect(localStorage.removeItem).toHaveBeenCalledWith(APP_CONSTANTS.STORAGE_KEYS.USER)
+      expect(listener).toHaveBeenCalledTimes(1)
+      globalThis.removeEventListener('auth:unauthorized', listener)
+    })
+  })
+
   describe('interceptor setup', () => {
     it('request interceptors use function is a mock', () => {
       // Interceptors are registered during construction (before clearAllMocks),
