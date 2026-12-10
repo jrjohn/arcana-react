@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.16](https://github.com/jrjohn/arcana-react/compare/v1.2.15...v1.2.16) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @testing-library/user-event to v14.6.15 ([#308](https://github.com/jrjohn/arcana-react/issues/308)) ([e243a9f](https://github.com/jrjohn/arcana-react/commit/e243a9fc17b96ebb817b0a2c0771f2533f45799d))
+* **deps:** update dependency jrjohn/arcana-arch-qube to v0.7.2 ([#309](https://github.com/jrjohn/arcana-react/issues/309)) ([1d935fd](https://github.com/jrjohn/arcana-react/commit/1d935fd7518e8ea0bdcae1707f1f9a9f59bd7b34))
+
 ## [1.2.15](https://github.com/jrjohn/arcana-react/compare/v1.2.14...v1.2.15) (2026-12-09)
 
 
