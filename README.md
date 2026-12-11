@@ -2,11 +2,9 @@
 
 > Enterprise-grade React reference architecture implementing Clean Architecture, Offline-First design, and MVVM Input/Output/Effect pattern.
 
-[![Architecture Rating](.github/badges/architecture-rating-9-2-10-gold-svg-14cd4a12.svg)](#architecture-evaluation)
 [![React](.github/badges/react-19-3-1-61dafb-e01a63b2.svg)](https://react.dev/)
 [![TypeScript](.github/badges/typescript-6-0-3-3178c6-eda2b83b.svg)](https://www.typescriptlang.org/)
 [![Vite](.github/badges/vite-8-4-1-646cff-8742a07d.svg)](https://vitejs.dev/)
-[![License](.github/badges/license-mit-green-svg-8fe252f7.svg)](LICENSE)
 
 <!-- agent-managed badges START -->
 <p align="center">
@@ -33,112 +31,37 @@
 | Architecture check | `tools/arch-check.sh` — needs Docker only; pulls the pinned arch-qube image (version in `tools/arch-qube.version`, kept current by Renovate) from public ghcr.io, no login. No Docker: use the `pipx` command in `AGENTS.md`. |
 | No CI server needed | Run `tools/arch-check.sh` before every commit/PR (AI agents must run it before reporting done). If you do have CI, wire the same script in. |
 
-## Architecture Rating
-
-| Category | Score | Notes |
-|----------|-------|-------|
-| **Clean Architecture** | 10/10 | 4-layer separation (Core, Domain, Data, Presentation) |
-| **Offline-First** | 10/10 | 4-layer caching: Memory → LRU → IndexedDB → API |
-| **Type Safety** | 9.5/10 | Only 3 `any` instances in 50+ files |
-| **State Management** | 10/10 | MVVM + Input/Output/Effect UDF pattern |
-| **Testing** | 9/10 | 269 tests, 87% statement coverage, 16 test suites |
-| **Error Handling** | 10/10 | Multi-level error boundaries (root, layout, feature) |
-| **Security** | 9/10 | CSRF protection, XSS sanitization, auth handling |
-| **Internationalization** | 10/10 | 6 languages, 300+ translation keys |
-| **Navigation** | 10/10 | Type-safe NavGraph with 25+ routes |
-| **Dependency Injection** | 9/10 | React Context-based DI container |
-| **Overall** | **9.2/10** | Production-ready enterprise architecture |
-
-### Architecture Ranking (vs Industry Standards)
-
-| Rank | Category | Status |
-|:----:|----------|--------|
-| 🥇 | Clean Architecture | Best-in-class 4-layer implementation |
-| 🥇 | Offline-First Design | Comprehensive 4-layer caching with sync |
-| 🥇 | State Management | MVVM UDF pattern with pure reducers |
-| 🥇 | Internationalization | Full 6-language support |
-| 🥇 | Testing | 87% coverage with 269 tests (16 suites) |
-| 🥇 | Error Handling | Multi-level boundaries with recovery |
-| 🥈 | Type Safety | Near-perfect, minimal `any` usage |
-| 🥈 | Dependency Injection | Solid React Context-based container |
-| 🥈 | Security | CSRF protection, XSS sanitization, auth handling |
-
-## Architecture Pros & Cons
-
-### Strengths
-
-| Category | Description | Impact |
-|----------|-------------|--------|
-| **Strict Layer Separation** | 4 clean layers with unidirectional dependencies | Excellent maintainability |
-| **Type Safety** | Discriminated unions, typed tokens, only 3 `any` instances | Prevents runtime errors |
-| **Offline Resilience** | 4-layer cache cascade with pending operation sync | Works without network |
-| **Predictable State** | MVVM Input/Output/Effect with pure reducer functions | Easy debugging |
-| **Framework-Agnostic Domain** | Business logic has zero React dependencies | Portable, testable |
-| **Comprehensive i18n** | 6 languages, 300+ keys, ready for global deployment | Enterprise-ready |
-| **Type-Safe Navigation** | Centralized NavGraph with typed route parameters | No broken links |
-| **Multi-Level Error Boundaries** | Root, layout, and feature-level error handling | Graceful degradation |
-| **CSRF Protection** | Token-based protection for state-changing requests | Secure by default |
-| **Comprehensive Testing** | 87% coverage, 269 tests across 16 suites | High confidence |
-| **Standardized Errors** | AppError with 8 categories and severity levels | Consistent UX |
-| **Reactive Architecture** | RxJS integration for event streaming | Scalable patterns |
-| **Clean Mappers** | DTO↔Domain conversions centralized | Decoupled layers |
-
-### Weaknesses
-
-| Category | Description | Impact | Priority |
-|----------|-------------|--------|----------|
-| **No Rate Limiting** | API requests not throttled | Backend strain | Medium |
-| **No Request Deduplication** | Concurrent identical requests not merged | Wasted resources | Medium |
-| **Client-Side CSRF** | CSRF tokens generated client-side (should be server-side) | Security | Medium |
-| **No APM Integration** | Missing performance monitoring | Limited observability | Low |
-
-### Completed Improvements
-
-| Task | Status | Details |
-|------|--------|---------|
-| Test coverage 70%+ | ✅ Done | 269 tests, 87% statement coverage, 16 test suites |
-| CSRF protection | ✅ Done | Token-based protection for POST/PUT/PATCH/DELETE |
-| React error boundaries | ✅ Done | Multi-level: root, layout, feature with recovery |
-| Cache service tests | ✅ Done | 100% coverage on Memory and LRU cache |
-| DI container tests | ✅ Done | 100% coverage on dependency injection |
-| Mapper tests | ✅ Done | 100% coverage on userMapper |
-
-### Improvement Roadmap
-
-| Priority | Task | Category |
-|----------|------|----------|
-| 1 | Server-side CSRF token generation | Security |
-| 1 | Add API rate limiting | Performance |
-| 1 | Implement request deduplication | Performance |
-| 2 | Add retry with exponential backoff | Reliability |
-| 2 | APM/monitoring integration (Sentry) | Observability |
-| 2 | E2E tests with Playwright | Testing |
-| 3 | Feature flag system | DevOps |
-| 3 | A/B testing infrastructure | Product |
-
 ## Key Features
 
-- **Clean Architecture** - Strict 4-layer separation with unidirectional dependencies
-- **Offline-First Design** - 4-layer caching strategy with pending operations sync
+Every item below is checked on each CI build against `docs/readme-claims.yaml` (arch-qube rule `readme-claims`): the code must be wired in and covered by a test.
+
+- **Clean Architecture** - 4-layer separation (Core, Domain, Data, Presentation) with unidirectional dependencies
+- **Offline-First Design** - 3-tier cache (Memory → LRU → IndexedDB) in front of the API; writes made offline are queued in IndexedDB and replayed when the network comes back
 - **MVVM Input/Output/Effect** - Unidirectional Data Flow for predictable state
-- **Type-Safe Navigation** - Centralized NavGraph with typed route parameters
+- **Type-Safe Navigation** - Centralized NavGraph with typed route builders
 - **Dependency Injection** - React Context-based DI container with service tokens
-- **Enterprise Security** - XSS sanitization, auth token management, secure storage
-- **Full i18n Support** - 6 languages with React-i18next integration
+- **Auth Token Management** - Bearer token from localStorage attached by an Axios interceptor (plain localStorage, not encrypted storage)
+- **i18n** - 6 languages (en, zh, zh-TW, es, fr, de) via a self-written `I18nProvider` (no react-i18next)
 - **Theme System** - Light/Dark/System themes with CSS custom properties
+
+### Known gaps
+
+- No rate limiting or request deduplication on the client.
+- CSRF token is generated client-side (a real deployment needs a server-issued token).
+- No APM / Sentry integration.
 
 ## Technology Stack
 
 | Category | Technology |
 |----------|------------|
-| **Framework** | React 19.3 with TypeScript 6.0 |
+| **Framework** | React 19 with TypeScript 6.0 |
 | **Build Tool** | Vite 8.4 |
 | **State Management** | React Hooks + useReducer (UDF pattern) |
-| **Routing** | React Router 7 |
+| **Routing** | React Router 7 (react-router-dom) |
 | **HTTP Client** | Axios with interceptors |
-| **Caching** | LRU Cache + IndexedDB (idb) |
+| **Caching** | In-memory Map + self-written LRU/TTL cache + native IndexedDB API |
 | **Styling** | Bootstrap 5.3 |
-| **i18n** | react-i18next |
+| **i18n** | Self-written `I18nProvider` (React Context) |
 | **Testing** | Vitest + React Testing Library |
 | **Reactive Streams** | RxJS 7 |
 
@@ -146,40 +69,30 @@
 
 ```
 src/
-├── app/
-│   ├── core/                    # Core utilities & configuration
-│   │   ├── constants/           # App-wide constants
-│   │   ├── di/                  # Dependency injection container
-│   │   ├── hooks/               # Shared React hooks
-│   │   ├── navigation/          # NavGraph & route definitions
-│   │   ├── providers/           # Context providers (Auth, Theme, i18n)
-│   │   └── utils/               # Utility functions
-│   │
-│   ├── domain/                  # Business logic layer
-│   │   ├── entities/            # Domain models & DTOs
-│   │   ├── ports/               # Repository interfaces (ports)
-│   │   ├── services/            # Domain service interfaces
-│   │   └── validators/          # Business validation rules
-│   │
-│   ├── data/                    # Data access layer
-│   │   ├── api/                 # HTTP client & interceptors
-│   │   ├── cache/               # Caching strategies (LRU, IndexedDB)
-│   │   ├── mappers/             # DTO ↔ Domain mappers
-│   │   ├── repositories/        # Repository implementations
-│   │   └── services/            # Service implementations
-│   │
-│   └── presentation/            # UI layer
-│       ├── components/          # Shared UI components
-│       ├── features/            # Feature modules
-│       │   └── users/
-│       │       ├── components/  # Feature-specific components
-│       │       ├── pages/       # Route pages
-│       │       └── viewmodels/  # MVVM ViewModels
-│       └── layouts/             # Layout components
-│
-├── assets/                      # Static assets
-├── locales/                     # i18n translation files
-└── routes/                      # Application routing
+├── App.tsx / main.tsx           # Composition root (providers, DI, root ErrorBoundary)
+├── routes/                      # Route table (lazy-loaded pages, feature ErrorBoundary)
+├── styles/  assets/  test/      # Global SCSS, static assets, test setup
+└── app/
+    ├── core/
+    │   ├── constants/           # App-wide constants
+    │   ├── di/                  # DI container, DIProvider, serviceConfig (composition root)
+    │   ├── navigation/          # NavGraph route constants & helpers
+    │   └── providers/           # Auth, Theme, I18n providers
+    ├── domain/
+    │   ├── entities/            # Models, AppError
+    │   ├── services/            # Service interfaces, network status, sanitization
+    │   └── validators/          # Business validation rules
+    ├── data/
+    │   ├── api/                 # Axios ApiService + CSRF interceptor
+    │   ├── mappers/             # DTO ↔ Domain mappers
+    │   ├── repositories/        # UserRepository (cache cascade + offline queue)
+    │   ├── services/impl/       # Service implementations
+    │   ├── storage/             # Memory / LRU / IndexedDB caches
+    │   └── sync/                # OfflineSyncService (not wired, see below)
+    └── presentation/
+        ├── features/            # home, users (pages + viewmodels)
+        ├── layout/              # header, sidebar, main-layout, right-panel
+        └── shared/components/   # ErrorBoundary, LoadingSpinner
 ```
 
 ## Architecture Diagram
@@ -194,7 +107,6 @@ graph TB
 
     subgraph Domain["Domain Layer"]
         Entities[Entities & DTOs]
-        Ports[Repository Ports]
         DomainServices[Domain Services]
         Validators[Validators]
     end
@@ -202,7 +114,7 @@ graph TB
     subgraph Data["Data Layer"]
         Repos[Repository Impl]
         Services[Service Impl]
-        Cache[4-Layer Cache]
+        Cache[3-Tier Cache]
         API[API Service]
         Mappers[Mappers]
     end
@@ -224,8 +136,6 @@ graph TB
     VM --> DomainServices
     Pages --> VM
 
-    DomainServices --> Ports
-    Repos -.implements.-> Ports
 
     Repos --> Cache
     Repos --> API
@@ -268,7 +178,11 @@ export type UserListInput =
   | { type: 'LOAD_USERS'; page?: number }
   | { type: 'REFRESH_USERS' }
   | { type: 'SET_SEARCH_QUERY'; query: string }
+  | { type: 'CLEAR_SEARCH' }
+  | { type: 'CHANGE_PAGE'; page: number }
   | { type: 'DELETE_USER'; user: User }
+  | { type: 'DISMISS_ERROR' }
+  | { type: 'DISMISS_SUCCESS' }
   | { type: 'NAVIGATE_TO_CREATE' }
   | { type: 'NAVIGATE_TO_DETAIL'; id: string }
 ```
@@ -277,10 +191,12 @@ export type UserListInput =
 ```typescript
 export interface UserListOutput {
   users: User[]
-  isLoading: boolean
-  error: string | null
-  filteredUsers: User[]  // Computed
-  startItem: number      // Computed
+  totalPages: number
+  totalItems: number
+  currentPage: number
+  pageSize: number
+  searchQuery: string
+  // ... loading / error / computed fields, see userListViewModel.ts
 }
 ```
 
@@ -292,7 +208,7 @@ export type UserListEffect =
   | { type: 'AUTO_DISMISS_SUCCESS'; delay: number }
 ```
 
-## 4-Layer Caching Strategy
+## Caching Strategy (Memory → LRU → IndexedDB → API)
 
 ```mermaid
 graph TD
@@ -304,15 +220,18 @@ graph TD
     IDB -->|Hit| UpdateLRU[Update LRU] --> UpdateMemory
     IDB -->|Miss| API[API Request]
     API -->|Success| UpdateIDB[Update IndexedDB] --> UpdateLRU
-    API -->|Offline| Pending[Queue Pending Operation]
+    API -->|Network error on write| Pending[Queue pending operation in IndexedDB]
+    Pending -->|back online| Sync[UserRepository.syncPendingOperations]
 ```
 
-### Cache Configuration
+Single-user lookups walk all three tiers; list queries skip the memory tier.
+
+### Cache Configuration (from `app.constants.ts` / storage services)
 | Layer | Storage | TTL | Max Size |
 |-------|---------|-----|----------|
-| Memory | In-memory Map | 5 min | Unlimited |
-| LRU | LRU Cache | 30 min | 100 items |
-| IndexedDB | Browser DB | 24 hours | 10MB |
+| Memory | In-memory Map | none (evicted by size) | 100 items |
+| LRU | Self-written LRU | 5 min (lists: 1 min) | 500 items |
+| IndexedDB | Browser DB | per entry (default 5 min, lists 1 min) | browser quota |
 | API | Network | - | - |
 
 ## Dependency Injection
@@ -340,123 +259,108 @@ export function useUserListViewModel() {
 ## Type-Safe Navigation (NavGraph)
 
 ```typescript
-// Centralized route definitions
-export const NavGraph = {
-  root: '/',
-  users: {
-    list: '/users',
-    detail: (id: string) => `/users/${id}`,
-    create: '/users/new',
-    edit: (id: string) => `/users/${id}/edit`,
-  },
-  auth: {
-    login: '/login',
-    register: '/register',
-  },
+// src/app/core/navigation/navGraph.ts — single source of route paths
+export const Routes = {
+  ROOT: '/',
+  HOME: '/home',
+  USERS: '/users',
+  USER_NEW: '/users/new',
+  USER_DETAIL: '/users/:id',
+  USER_EDIT: '/users/:id/edit',
+  // ... projects/tasks/etc. are placeholder pages
 } as const
 
-// Type-safe navigation in ViewModels
-dispatch({ type: 'NAVIGATE_TO_DETAIL', id: user.id })
+buildPath(Routes.USER_DETAIL, { id: user.id })   // '/users/42'
 ```
 
 ## Internationalization
 
-Supports 6 languages with 300+ translation keys:
+Self-written `I18nProvider` (React Context, `src/app/core/providers/I18nProvider.tsx`), about 170 keys per language (counted 2026-12-10):
 
-| Language | Code | Status |
-|----------|------|--------|
-| English | en | Complete |
-| Thai | th | Complete |
-| Japanese | ja | Complete |
-| Chinese | zh | Complete |
-| Korean | ko | Complete |
-| Vietnamese | vi | Complete |
+| Language | Code |
+|----------|------|
+| English | en |
+| Simplified Chinese | zh |
+| Traditional Chinese | zh-TW |
+| Spanish | es |
+| French | fr |
+| German | de |
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js 20+
-- pnpm 9+ (recommended) or npm
+- Node.js (CI builds on `node:26-alpine`)
+- npm (the repo ships `package-lock.json`)
 
 ### Installation
 
 ```bash
-# Clone the repository
 git clone https://github.com/jrjohn/arcana-react.git
 cd arcana-react
-
-# Install dependencies
-pnpm install
-
-# Start development server
-pnpm dev
+npm ci
+npm run dev
 ```
 
 ### Available Scripts
 
 | Command | Description |
 |---------|-------------|
-| `pnpm dev` | Start development server |
-| `pnpm build` | Build for production |
-| `pnpm preview` | Preview production build |
-| `pnpm test` | Run tests |
-| `pnpm test:coverage` | Run tests with coverage |
-| `pnpm lint` | Lint code |
-| `pnpm format` | Format code with Prettier |
+| `npm run dev` | Start development server |
+| `npm run build` | Type-check and build for production |
+| `npm run preview` | Preview production build |
+| `npm test` | Run tests (watch mode) |
+| `npm run test:run` | Run tests once |
+| `npm run test:coverage` | Run tests with coverage |
+| `npm run lint` | Lint code |
 
 ## Testing
 
 ```bash
-# Run all tests
-pnpm test
-
-# Run with coverage
-pnpm test:coverage
-
-# Run specific test file
-pnpm test src/app/domain/validators/userValidator.test.ts
+npm run test:coverage
+# CI runs the same thing in Docker:
+docker compose -f docker-compose.test.yml run --build test
 ```
 
-### Test Coverage
+### Test Results
 
-| Category | Coverage |
-|----------|----------|
-| Domain Validators | 100% |
-| Mappers | 100% |
-| Providers | 94% |
-| Cache Services | 96% |
-| DI Container | 100% |
-| Error Boundary | 94% |
-| **Overall** | **~87%** |
+Measured 2026-12-10 with `vitest run --coverage` in `node:26-alpine` (same as CI): **35 test files, 720 tests, all passing**.
+
+| Metric | Coverage |
+|--------|----------|
+| Statements | 92.4% |
+| Branches | 87.6% |
+| Functions | 87.9% |
+| Lines | 92.9% |
+
+There are no E2E / Playwright tests yet.
 
 ## Security Features
 
-- **CSRF Protection**: Token-based protection for state-changing requests (POST, PUT, PATCH, DELETE)
-- **XSS Prevention**: HTML sanitization utilities
-- **Auth Token Management**: Secure localStorage with interceptors
-- **Request ID Tracking**: UUID for each API request
+- **CSRF Protection**: Token-based protection for state-changing requests (POST, PUT, PATCH, DELETE); token is generated client-side
+- **XSS Prevention** (Experimental / 實驗中): `sanitizationService` exists and is unit-tested, but no form or component calls it yet
+- **Auth Token Management**: Bearer token read from plain localStorage by an Axios interceptor
+- **Request ID Tracking**: UUID `X-Request-ID` header on each API request
 - **Network Status Detection**: Offline-aware operations
 - **401 Handling**: Automatic token cleanup and redirect
-- **Error Boundaries**: Graceful error handling at root, layout, and feature levels
+- **Error Boundaries**: Graceful error handling at root and feature (route) level
 
 ## Performance Optimizations
 
 - **Vite HMR**: Fast hot module replacement
-- **Code Splitting**: Route-based lazy loading
-- **Memoization**: React.memo and useMemo for expensive computations
-- **Virtual Scrolling**: Ready for large lists
+- **Code Splitting**: Route-based lazy loading (`React.lazy` in `src/routes/index.tsx`)
+- **Memoization**: `useMemo` / `useCallback` in providers and view models
 - **Cache-First Strategy**: Reduced API calls
 
 ## Related Projects
 
-- [Arcana Angular](https://github.com/jrjohn/arcana-angular) - Angular implementation (9.4/10)
+- [Arcana Angular](https://github.com/jrjohn/arcana-angular) - Angular implementation
 - [Arcana iOS](https://github.com/jrjohn/arcana-ios) - iOS Swift implementation
 - [Arcana Android](https://github.com/jrjohn/arcana-android) - Android Kotlin implementation
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for details.
+No `LICENSE` file is committed yet (the previous README said MIT and linked a file that does not exist). Until one is added, no license is granted.
 
 ---
 

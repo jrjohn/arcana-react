@@ -1,0 +1,117 @@
+version: 1
+# Every README "Key Features" / "Security Features" item mapped to wiring + tests.
+# Re-verified against origin/main on 2026-12-10. Checked by arch-qube rule `readme-claims`.
+claims:
+  - id: clean-architecture
+    readme: "Clean Architecture"
+    wired:
+      - symbol: configureServices
+        from: src/App.tsx
+    tests:
+      - src/app/core/di/serviceConfig.test.ts
+  - id: offline-first
+    readme: "Offline-First Design"
+    wired:
+      - symbol: userRepository
+        from: src/app/data/services/impl/userServiceImpl.ts
+      - symbol: lruCacheService
+        from: src/app/data/repositories/userRepository.ts
+      - symbol: memoryCacheService
+        from: src/app/data/repositories/userRepository.ts
+      - symbol: indexedDbService
+        from: src/app/data/repositories/userRepository.ts
+    tests:
+      - src/app/data/repositories/userRepository.test.ts
+      - syncPendingOperations
+      - src/app/data/storage/indexedDbService.test.ts
+  - id: mvvm
+    readme: "MVVM Input/Output/Effect"
+    wired:
+      - symbol: useUserListViewModel
+        from: src/app/presentation/features/users/user-list/UserListComponent.tsx
+    tests:
+      - src/app/presentation/features/users/viewmodels/userListViewModel.test.ts
+  - id: navgraph
+    readme: "Type-Safe Navigation"
+    wired:
+      - symbol: buildNavigation
+        from: src/app/presentation/layout/sidebar/Sidebar.tsx
+    tests:
+      - src/app/core/navigation/navGraph.test.ts
+  - id: di
+    readme: "Dependency Injection"
+    wired:
+      - symbol: DIProvider
+        from: src/App.tsx
+      - symbol: useUserService
+    tests:
+      - src/app/core/di/container.test.ts
+      - src/app/core/di/DIProvider.test.tsx
+  - id: auth-token
+    readme: "Auth Token Management"
+    wired:
+      - symbol: apiService
+        from: src/app/data/repositories/userRepository.ts
+    tests:
+      - attaches the localStorage token as a Bearer Authorization header
+  - id: i18n
+    readme: "6 languages (en, zh, zh-TW, es, fr, de)"
+    wired:
+      - symbol: I18nProvider
+        from: src/App.tsx
+    tests:
+      - src/app/core/providers/I18nProvider.test.tsx
+  - id: theme
+    readme: "Theme System"
+    wired:
+      - symbol: ThemeProvider
+        from: src/App.tsx
+    tests:
+      - src/app/core/providers/ThemeProvider.test.tsx
+  - id: csrf
+    readme: "CSRF Protection"
+    wired:
+      - symbol: csrfInterceptor
+        from: src/app/data/api/apiService.ts
+    tests:
+      - src/app/data/api/interceptors/csrfInterceptor.test.ts
+  - id: xss
+    readme: "XSS Prevention"
+    status: experimental
+    tests:
+      - src/app/domain/services/sanitizationService.test.ts
+  - id: request-id
+    readme: "Request ID Tracking"
+    wired:
+      - symbol: apiService
+        from: src/app/data/repositories/userRepository.ts
+    tests:
+      - stamps a unique UUID X-Request-ID header on every request
+  - id: network-status
+    readme: "Network Status Detection"
+    wired:
+      - symbol: networkStatusService
+        from: src/app/data/repositories/userRepository.ts
+    tests:
+      - src/app/domain/services/networkStatusService.test.ts
+  - id: unauthorized
+    readme: "401 Handling"
+    wired:
+      - symbol: apiService
+        from: src/app/data/repositories/userRepository.ts
+    tests:
+      - clears stored token and user and dispatches auth:unauthorized on 401
+  - id: error-boundaries
+    readme: "Error Boundaries"
+    wired:
+      - symbol: ErrorBoundary
+        from: src/App.tsx
+    tests:
+      - src/app/presentation/shared/components/ErrorBoundary/ErrorBoundary.test.tsx
+non_features:
+  - readme: "No rate limiting or request deduplication"
+    reason: Known-gap disclosure, not a feature claim
+  - readme: "CSRF token is generated client-side"
+    reason: Known-gap disclosure, not a feature claim
+  - readme: "No APM / Sentry integration"
+    reason: Known-gap disclosure, not a feature claim
