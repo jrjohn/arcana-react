@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.17](https://github.com/jrjohn/arcana-react/compare/v1.2.16...v1.2.17) (2026-12-11)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @preact/signals-react to v3.13.0 ([#312](https://github.com/jrjohn/arcana-react/issues/312)) ([a3587e1](https://github.com/jrjohn/arcana-react/commit/a3587e1d3a84652dd0624631ac65994d1cd23cd6))
+* **deps:** update dependency @types/node to v26.6.12 ([#311](https://github.com/jrjohn/arcana-react/issues/311)) ([376c2b1](https://github.com/jrjohn/arcana-react/commit/376c2b1901120ba026f2067cfafb614696153ae5))
+
 ## [1.2.16](https://github.com/jrjohn/arcana-react/compare/v1.2.15...v1.2.16) (2026-12-10)
 
 
