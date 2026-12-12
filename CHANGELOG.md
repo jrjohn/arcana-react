@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.18](https://github.com/jrjohn/arcana-react/compare/v1.2.17...v1.2.18) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** update dependency eslint to v10.17.0 ([#314](https://github.com/jrjohn/arcana-react/issues/314)) ([8eedfa3](https://github.com/jrjohn/arcana-react/commit/8eedfa31939a73262828c9021ff5aa91c1f4f00b))
+* **deps:** update dependency jsdom to v31.2.0 ([#315](https://github.com/jrjohn/arcana-react/issues/315)) ([6c3c8f9](https://github.com/jrjohn/arcana-react/commit/6c3c8f9a62fde158acc3d7c106f869c1de48eb99))
+
 ## [1.2.17](https://github.com/jrjohn/arcana-react/compare/v1.2.16...v1.2.17) (2026-12-11)
 
 
