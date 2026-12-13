@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.19](https://github.com/jrjohn/arcana-react/compare/v1.2.18...v1.2.19) (2026-12-13)
+
+
+### Bug Fixes
+
+* **deps:** update dependency jsdom to v31.3.0 ([#317](https://github.com/jrjohn/arcana-react/issues/317)) ([7a067fe](https://github.com/jrjohn/arcana-react/commit/7a067fe2e2c10bcbb1f7dd12c4c42743c5d6986f))
+
 ## [1.2.18](https://github.com/jrjohn/arcana-react/compare/v1.2.17...v1.2.18) (2026-12-12)
 
 
