@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.21](https://github.com/jrjohn/arcana-react/compare/v1.2.20...v1.2.21) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @types/react to v19.3.4 ([#321](https://github.com/jrjohn/arcana-react/issues/321)) ([047462e](https://github.com/jrjohn/arcana-react/commit/047462e225cce180e898eecb7b20ecec34b7b1bf))
+* **deps:** update dependency typescript-eslint to v8.76.0 ([#322](https://github.com/jrjohn/arcana-react/issues/322)) ([9396b76](https://github.com/jrjohn/arcana-react/commit/9396b765cafe41ed07d4d259a5284e50e6fd59a8))
+
 ## [1.2.20](https://github.com/jrjohn/arcana-react/compare/v1.2.19...v1.2.20) (2026-12-14)
 
 
