@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.24](https://github.com/jrjohn/arcana-react/compare/v1.2.23...v1.2.24) (2026-12-18)
+
+
+### Bug Fixes
+
+* **deps:** update dependency react-router-dom to v7.18.8 ([#329](https://github.com/jrjohn/arcana-react/issues/329)) ([974c1bb](https://github.com/jrjohn/arcana-react/commit/974c1bb98a60b53a3f3d28652766a951d33f78ec))
+
 ## [1.2.23](https://github.com/jrjohn/arcana-react/compare/v1.2.22...v1.2.23) (2026-12-16)
 
 
