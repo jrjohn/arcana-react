@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.25](https://github.com/jrjohn/arcana-react/compare/v1.2.24...v1.2.25) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** update dependency jrjohn/arcana-arch-qube to v0.7.6 ([#332](https://github.com/jrjohn/arcana-react/issues/332)) ([f61a10d](https://github.com/jrjohn/arcana-react/commit/f61a10db8048a97ab12a937cd23bcb030300fd54))
+* **deps:** update dependency vite to v8.4.5 ([#333](https://github.com/jrjohn/arcana-react/issues/333)) ([a9ca10d](https://github.com/jrjohn/arcana-react/commit/a9ca10d34c0d50d39a977c470d80c0fcad431e13))
+
 ## [1.2.24](https://github.com/jrjohn/arcana-react/compare/v1.2.23...v1.2.24) (2026-12-18)
 
 
