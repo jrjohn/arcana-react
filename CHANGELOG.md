@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.26](https://github.com/jrjohn/arcana-react/compare/v1.2.25...v1.2.26) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** update dependency globals to v17.15.1 ([#335](https://github.com/jrjohn/arcana-react/issues/335)) ([0c8272c](https://github.com/jrjohn/arcana-react/commit/0c8272cf4828d6c75337a5f0ff0b978cb6b3df6f))
+* **deps:** update dependency jrjohn/arcana-arch-qube to v0.7.7 ([#336](https://github.com/jrjohn/arcana-react/issues/336)) ([7c26730](https://github.com/jrjohn/arcana-react/commit/7c2673006770ec8c53afe779b485484a18dd210d))
+
 ## [1.2.25](https://github.com/jrjohn/arcana-react/compare/v1.2.24...v1.2.25) (2026-12-21)
 
 
