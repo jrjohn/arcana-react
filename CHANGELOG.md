@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.27](https://github.com/jrjohn/arcana-react/compare/v1.2.26...v1.2.27) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @vitejs/plugin-react to v6.4.0 ([#339](https://github.com/jrjohn/arcana-react/issues/339)) ([a8f82cf](https://github.com/jrjohn/arcana-react/commit/a8f82cf774150e5b0f93c641eb16202b253dffc3))
+* **deps:** update dependency typescript-eslint to v8.77.0 ([#340](https://github.com/jrjohn/arcana-react/issues/340)) ([f759631](https://github.com/jrjohn/arcana-react/commit/f759631b508ce825162a0a9241a2f300a76d132b))
+
 ## [1.2.26](https://github.com/jrjohn/arcana-react/compare/v1.2.25...v1.2.26) (2026-12-22)
 
 
