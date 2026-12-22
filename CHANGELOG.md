@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.28](https://github.com/jrjohn/arcana-react/compare/v1.2.27...v1.2.28) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** update dependency axios to v1.23.0 ([#342](https://github.com/jrjohn/arcana-react/issues/342)) ([fe62c6e](https://github.com/jrjohn/arcana-react/commit/fe62c6e5d2beb12f4c474ca11bf7789a0965ef8f))
+
 ## [1.2.27](https://github.com/jrjohn/arcana-react/compare/v1.2.26...v1.2.27) (2026-12-22)
 
 
