@@ -7,6 +7,29 @@ import { sanitizationService } from '../services/sanitizationService'
 import type { User, CreateUserDto, UpdateUserDto, UserValidationErrors } from '../entities/user.model'
 
 /**
+ * Validate a person's name in any script. Length counts characters, not UTF-16 units.
+ */
+function validateName(value: string | undefined | null, label: string): string | null {
+  const { NAME_MIN_LENGTH, NAME_MAX_LENGTH, NAME_PATTERN, SINGLE_CHARACTER_NAME_PATTERN } =
+    APP_CONSTANTS.VALIDATION
+  const name = value?.trim() ?? ''
+  const length = Array.from(name).length
+  if (length === 0) {
+    return `${label} is required`
+  }
+  if (length < NAME_MIN_LENGTH && !SINGLE_CHARACTER_NAME_PATTERN.test(name)) {
+    return `${label} must be at least ${NAME_MIN_LENGTH} characters`
+  }
+  if (length > NAME_MAX_LENGTH) {
+    return `${label} must be less than ${NAME_MAX_LENGTH} characters`
+  }
+  if (!NAME_PATTERN.test(name)) {
+    return `${label} contains invalid characters`
+  }
+  return null
+}
+
+/**
  * User field validation
  */
 export const userValidator = {
@@ -14,38 +37,14 @@ export const userValidator = {
    * Validate first name
    */
   validateFirstName(value: string | undefined | null): string | null {
-    if (!value || value.trim().length === 0) {
-      return 'First name is required'
-    }
-    if (value.trim().length < 2) {
-      return 'First name must be at least 2 characters'
-    }
-    if (value.trim().length > 50) {
-      return 'First name must be less than 50 characters'
-    }
-    if (!/^[a-zA-ZÀ-ÿ\s'-]+$/.test(value.trim())) {
-      return 'First name contains invalid characters'
-    }
-    return null
+    return validateName(value, 'First name')
   },
 
   /**
    * Validate last name
    */
   validateLastName(value: string | undefined | null): string | null {
-    if (!value || value.trim().length === 0) {
-      return 'Last name is required'
-    }
-    if (value.trim().length < 2) {
-      return 'Last name must be at least 2 characters'
-    }
-    if (value.trim().length > 50) {
-      return 'Last name must be less than 50 characters'
-    }
-    if (!/^[a-zA-ZÀ-ÿ\s'-]+$/.test(value.trim())) {
-      return 'Last name contains invalid characters'
-    }
-    return null
+    return validateName(value, 'Last name')
   },
 
   /**

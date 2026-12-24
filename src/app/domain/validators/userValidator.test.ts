@@ -54,6 +54,25 @@ describe('userValidator', () => {
     })
   })
 
+  describe('names in any script', () => {
+    it.each(['小明', '王', '歐陽', '이', 'さくら', 'Дмитрий', 'محمد', 'Nguyễn', 'प्रिया', '阿里·买买提', 'O’Brien', '𠮷'])(
+      'accepts %s',
+      (name) => {
+        expect(userValidator.validateFirstName(name)).toBeNull()
+        expect(userValidator.validateLastName(name)).toBeNull()
+      }
+    )
+
+    it.each(['小明1', '小明２', '王!', '<小明>', '小明😀', '--', '王_明'])('rejects %s', (name) => {
+      expect(userValidator.validateFirstName(name)).toBe('First name contains invalid characters')
+    })
+
+    it('counts characters, not UTF-16 units', () => {
+      expect(userValidator.validateLastName('𠮷'.repeat(50))).toBeNull()
+      expect(userValidator.validateLastName('王'.repeat(51))).toBe('Last name must be less than 50 characters')
+    })
+  })
+
   describe('validateEmail', () => {
     it('should return error for empty value', () => {
       expect(userValidator.validateEmail('')).toBe('Email is required')

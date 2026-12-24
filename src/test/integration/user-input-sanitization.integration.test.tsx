@@ -112,6 +112,17 @@ describe('User input sanitization through the real form and service', () => {
     ])
   })
 
+  it('accepts a Chinese name with a one-character surname in the create form', async () => {
+    const view = renderAt('/users/new')
+    type(/First Name/, '小明')
+    type(/Last Name/, '王')
+    type(/Email/, 'ming@example.com')
+    submit(view.container)
+
+    expect(await screen.findByText('User created successfully')).toBeInTheDocument()
+    expect(requests[0].body).toMatchObject({ first_name: '小明', last_name: '王' })
+  })
+
   it('cleans what the edit form sends to the API', async () => {
     backend.set('1', { id: '1', first_name: 'John', last_name: 'Doe', email: 'john@example.com' })
     const view = renderAt('/users/1/edit')
