@@ -18,6 +18,7 @@ const defaultOutput: UserFormOutput = {
   lastName: '',
   email: '',
   avatar: '',
+  avatarPreviewUrl: '',
   isEditMode: false,
   isLoading: false,
   isSubmitting: false,
@@ -284,7 +285,11 @@ describe('UserFormComponent', () => {
   // --- Avatar preview ---
 
   it('shows avatar preview image when avatar URL is provided', () => {
-    currentOutput = { ...defaultOutput, avatar: 'https://example.com/photo.jpg' }
+    currentOutput = {
+      ...defaultOutput,
+      avatar: 'https://example.com/photo.jpg',
+      avatarPreviewUrl: 'https://example.com/photo.jpg',
+    }
     renderWithProviders(<UserFormComponent />)
     const img = screen.getByAltText('Avatar preview')
     expect(img).toHaveAttribute('src', 'https://example.com/photo.jpg')

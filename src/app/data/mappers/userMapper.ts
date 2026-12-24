@@ -2,6 +2,7 @@
 // User Mapper - DTO <-> Domain Model Conversion
 // =============================================================================
 
+import { sanitizationService } from '@/app/domain/services/sanitizationService'
 import type { User, CreateUserDto, UpdateUserDto, PaginatedResponse } from '@/app/domain/entities/user.model'
 
 /**
@@ -44,7 +45,8 @@ export const userMapper = {
       email: dto.email,
       firstName: dto.first_name,
       lastName: dto.last_name,
-      avatar: dto.avatar,
+      // Rendered as an <img src>, which React does not check
+      avatar: sanitizationService.sanitizeUrl(dto.avatar ?? '') || undefined,
       createdAt: dto.created_at ? new Date(dto.created_at) : now,
       updatedAt: dto.updated_at ? new Date(dto.updated_at) : now,
     }

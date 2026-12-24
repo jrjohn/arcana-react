@@ -7,7 +7,22 @@
  */
 export const sanitizationService = {
   /**
-   * Sanitize HTML to prevent XSS
+   * Clean single- or multi-line text before it is stored or sent.
+   * Removes invisible control characters and outer whitespace; every printable
+   * character (including & < > ' ") is kept as typed. Output escaping is React's
+   * job, so escaping here would show entities to the user.
+   */
+  sanitizeText(input: string): string {
+    if (!input) return ''
+    // Keeps tab, line feed and carriage return
+    // eslint-disable-next-line no-control-regex
+    return input.replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, '').trim()
+  },
+
+  /**
+   * Escape text for use inside an HTML string.
+   * Do not use it for values rendered through JSX or stored: React already
+   * escapes text, so the entities would become visible.
    */
   sanitizeHtml(input: string): string {
     if (!input) return ''
@@ -45,18 +60,29 @@ export const sanitizationService = {
   },
 
   /**
-   * Sanitize URL
+   * Sanitize URL: returns an http(s) URL or a root-relative path, or '' when the
+   * input is anything else (another scheme, or not parseable as a URL).
+   * A missing protocol becomes https.
    */
   sanitizeUrl(url: string): string {
     if (!url) return ''
-    const trimmed = url.trim()
+    // Browsers ignore tabs and line breaks inside URLs, so drop them before checking
+    const cleaned = this.sanitizeText(url).replaceAll(/[\t\n\r]/g, '')
+    if (!cleaned) return ''
 
-    // Ensure URL has protocol
-    if (trimmed && !/^https?:\/\//i.exec(trimmed)) {
-      return `https://${trimmed}`
+    // Root-relative path ("/a.png"), but not protocol-relative ("//host")
+    if (/^\/(?![/\\])/.test(cleaned)) return cleaned
+
+    let candidate = cleaned
+    if (cleaned.startsWith('//')) {
+      candidate = `https:${cleaned}`
+    } else if (!/^https?:\/\//i.test(cleaned)) {
+      // "name:" is a scheme unless a port number follows ("localhost:3000")
+      if (/^[a-z][a-z\d+.-]*:(?!\d+(?:[/?#]|$))/i.test(cleaned)) return ''
+      candidate = `https://${cleaned}`
     }
 
-    return trimmed
+    return URL.canParse(candidate) ? candidate : ''
   },
 
   /**

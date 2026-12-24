@@ -77,9 +77,31 @@ claims:
       - src/app/data/api/interceptors/csrfInterceptor.test.ts
   - id: xss
     readme: "XSS Prevention"
-    status: experimental
+    wired:
+      - symbol: sanitizationService
+        from: src/app/data/services/impl/userServiceImpl.ts
+      - symbol: sanitizationService
+        from: src/app/data/mappers/userMapper.ts
+      - symbol: sanitizationService
+        from: src/app/presentation/features/users/viewmodels/userFormViewModel.ts
     tests:
       - src/app/domain/services/sanitizationService.test.ts
+      - src/test/integration/user-input-sanitization.integration.test.tsx
+  - id: xss-input
+    readme: "User create/update"
+    wired:
+      - symbol: sanitizationService
+        from: src/app/data/services/impl/userServiceImpl.ts
+    tests:
+      - cleans what the create form sends to the API and keeps names as typed
+      - cleans what the form stores in the cache and the offline queue
+  - id: xss-avatar-url
+    readme: "User avatar URLs"
+    wired:
+      - symbol: sanitizationService
+        from: src/app/data/mappers/userMapper.ts
+    tests:
+      - rejects an unsafe avatar for callers that skip the form
   - id: request-id
     readme: "Request ID Tracking"
     wired:

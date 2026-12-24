@@ -17,6 +17,23 @@ describe('sanitizationService', () => {
     })
   })
 
+  describe('sanitizeText', () => {
+    it('should return empty string for falsy input', () => {
+      expect(sanitizationService.sanitizeText('')).toBe('')
+    })
+
+    it.each(["O'Brien", 'A & B', 'x < y', 'a "quoted" <b>', '王小明', '&amp;', 'two  spaces', 'line 1\nline 2'])(
+      'should keep %j as typed',
+      (text) => {
+        expect(sanitizationService.sanitizeText(text)).toBe(text)
+      }
+    )
+
+    it('should remove control characters and outer whitespace', () => {
+      expect(sanitizationService.sanitizeText('  Jo\u0000hn\u0007\u0085 ')).toBe('John')
+    })
+  })
+
   describe('normalizeWhitespace', () => {
     it('should return empty string for falsy input', () => {
       expect(sanitizationService.normalizeWhitespace('')).toBe('')
@@ -71,6 +88,24 @@ describe('sanitizationService', () => {
     it('should trim whitespace', () => {
       expect(sanitizationService.sanitizeUrl('  https://example.com  ')).toBe('https://example.com')
     })
+  })
+
+  describe('sanitizeUrl scheme check', () => {
+    it.each([
+      ['localhost:3000/a.png', 'https://localhost:3000/a.png'],
+      ['//cdn.example.com/a.png', 'https://cdn.example.com/a.png'],
+      ['/images/a.png', '/images/a.png'],
+      ['https://example.com/a.png?x=1&y=2', 'https://example.com/a.png?x=1&y=2'],
+    ])('should accept %s', (input, expected) => {
+      expect(sanitizationService.sanitizeUrl(input)).toBe(expected)
+    })
+
+    it.each(['javascript:void(0)', ' JavaScript:void(0)', 'java\nscript:void(0)', 'data:text/html,x', 'ftp://example.com', 'https://', ' '])(
+      'should reject %j',
+      (input) => {
+        expect(sanitizationService.sanitizeUrl(input)).toBe('')
+      }
+    )
   })
 
   describe('removeDangerousChars', () => {

@@ -3,6 +3,7 @@
 // =============================================================================
 
 import { APP_CONSTANTS } from '@/app/core/constants/app.constants'
+import { sanitizationService } from '../services/sanitizationService'
 import type { User, CreateUserDto, UpdateUserDto, UserValidationErrors } from '../entities/user.model'
 
 /**
@@ -67,7 +68,10 @@ export const userValidator = {
     if (!value || value.trim().length === 0) {
       return null // Avatar is optional
     }
-    if (!APP_CONSTANTS.VALIDATION.URL_PATTERN.test(value.trim())) {
+    if (
+      !APP_CONSTANTS.VALIDATION.URL_PATTERN.test(value.trim()) ||
+      !sanitizationService.sanitizeUrl(value)
+    ) {
       return 'Please enter a valid URL'
     }
     return null
