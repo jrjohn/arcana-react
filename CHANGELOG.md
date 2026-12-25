@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/jrjohn/arcana-react/compare/v1.2.29...v1.3.0) (2026-12-25)
+
+
+### Features
+
+* use sanitizationService in the user form, service and mapper ([#344](https://github.com/jrjohn/arcana-react/issues/344)) ([342b901](https://github.com/jrjohn/arcana-react/commit/342b901bb57b851859ed004b0b8131785dc1487c))
+
 ## [1.2.29](https://github.com/jrjohn/arcana-react/compare/v1.2.28...v1.2.29) (2026-12-24)
 
 
