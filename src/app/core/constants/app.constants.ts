@@ -54,7 +54,10 @@ export const APP_CONSTANTS = {
   VALIDATION: {
     NAME_MIN_LENGTH: 2,
     NAME_MAX_LENGTH: 50,
-    NAME_PATTERN: /^[a-zA-Z\s\-']+$/,
+    // Letters of any script plus the marks real names use; at least one letter, no digits or symbols.
+    NAME_PATTERN: /^(?=.*\p{L})[\p{L}\p{M}\s'’·-]+$/u,
+    // Scripts in which a one-character name is normal (王, 이).
+    SINGLE_CHARACTER_NAME_PATTERN: /^[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]$/u,
     EMAIL_PATTERN: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
     URL_PATTERN: /^https?:\/\/.+/,
   },

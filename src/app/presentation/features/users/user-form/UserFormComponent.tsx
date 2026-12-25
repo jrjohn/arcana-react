@@ -211,9 +211,9 @@ export function UserFormComponent() {
                       />
                       {/* Avatar Preview */}
                       <span className="input-group-text p-0">
-                        {output.avatar ? (
+                        {output.avatarPreviewUrl ? (
                           <img
-                            src={output.avatar}
+                            src={output.avatarPreviewUrl}
                             alt="Avatar preview"
                             className="avatar-preview"
                             onError={(e) => {

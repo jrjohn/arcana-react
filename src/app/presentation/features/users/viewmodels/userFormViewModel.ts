@@ -15,6 +15,7 @@ import { useNavigate } from 'react-router-dom'
 import type { User, CreateUserDto, UpdateUserDto, UserValidationErrors } from '@/app/domain/entities/user.model'
 import { useUserService } from '@/app/core/di'
 import { userValidator } from '@/app/domain/validators/userValidator'
+import { sanitizationService } from '@/app/domain/services/sanitizationService'
 
 // =============================================================================
 // Input Types (User Actions)
@@ -39,6 +40,7 @@ export interface UserFormOutput {
   lastName: string
   email: string
   avatar: string
+  avatarPreviewUrl: string
 
   // Form state
   isEditMode: boolean
@@ -188,6 +190,12 @@ function computeHasErrors(errors: UserValidationErrors): boolean {
   return userValidator.hasErrors(errors)
 }
 
+/** Image source for the preview: empty until the typed value is a valid http(s) URL */
+function computeAvatarPreviewUrl(avatar: string): string {
+  if (userValidator.validateAvatar(avatar)) return ''
+  return sanitizationService.sanitizeUrl(avatar)
+}
+
 // =============================================================================
 // ViewModel Hook
 // =============================================================================
@@ -258,6 +266,7 @@ export function useUserFormViewModel(userId?: string): UseUserFormViewModel {
             firstName: state.firstName,
             lastName: state.lastName,
             email: state.email,
+            avatar: state.avatar || undefined,
           })
 
       if (userValidator.hasErrors(errors)) {
@@ -360,6 +369,7 @@ export function useUserFormViewModel(userId?: string): UseUserFormViewModel {
     lastName: state.lastName,
     email: state.email,
     avatar: state.avatar,
+    avatarPreviewUrl: computeAvatarPreviewUrl(state.avatar),
     isEditMode: state.isEditMode,
     isLoading: state.isLoading,
     isSubmitting: state.isSubmitting,

@@ -338,7 +338,9 @@ There are no E2E / Playwright tests yet.
 ## Security Features
 
 - **CSRF Protection**: Token-based protection for state-changing requests (POST, PUT, PATCH, DELETE); token is generated client-side
-- **XSS Prevention** (Experimental / 實驗中): `sanitizationService` exists and is unit-tested, but no form or component calls it yet
+- **XSS Prevention**: React escapes all text it renders and the app has no raw-HTML rendering (`dangerouslySetInnerHTML`), so text is stored as typed and never entity-encoded (`O'Brien`, `A & B` and `x < y` stay intact). `sanitizationService` covers what React does not:
+  - User create/update: control characters and outer whitespace are removed from names and email before they reach the API, the cache or the offline queue
+  - User avatar URLs: only `http(s)` URLs (or root-relative paths from the API) are accepted when saving, previewing in the form and mapping API responses
 - **Auth Token Management**: Bearer token read from plain localStorage by an Axios interceptor
 - **Request ID Tracking**: UUID `X-Request-ID` header on each API request
 - **Network Status Detection**: Offline-aware operations

@@ -14,6 +14,7 @@ import type {
   PaginationParams,
 } from '@/app/domain/entities/user.model'
 import { userRepository } from '@/app/data/repositories/userRepository'
+import { sanitizationService } from '@/app/domain/services/sanitizationService'
 import { networkStatusService } from '@/app/domain/services/networkStatusService'
 
 /**
@@ -74,7 +75,7 @@ class UserServiceImpl implements UserService {
    */
   async create(dto: CreateUserDto): Promise<ServiceResult<User>> {
     try {
-      const user = await userRepository.create(dto)
+      const user = await userRepository.create(this.sanitizeUserInput(dto))
 
       return {
         success: true,
@@ -93,7 +94,7 @@ class UserServiceImpl implements UserService {
    */
   async update(id: string, dto: UpdateUserDto): Promise<ServiceResult<User>> {
     try {
-      const user = await userRepository.update(id, dto)
+      const user = await userRepository.update(id, this.sanitizeUserInput(dto))
 
       return {
         success: true,
@@ -144,6 +145,27 @@ class UserServiceImpl implements UserService {
    */
   async clearCache(): Promise<void> {
     await userRepository.clearCache()
+  }
+
+  /**
+   * Clean user-entered fields before they reach the cache, the offline queue or the API.
+   * Fields that are not present stay absent, so a partial update stays partial.
+   */
+  private sanitizeUserInput<T extends UpdateUserDto>(dto: T): T {
+    const clean: T = { ...dto }
+
+    if (dto.firstName !== undefined) clean.firstName = sanitizationService.sanitizeText(dto.firstName)
+    if (dto.lastName !== undefined) clean.lastName = sanitizationService.sanitizeText(dto.lastName)
+    if (dto.email !== undefined) clean.email = sanitizationService.sanitizeText(dto.email)
+    if (dto.avatar !== undefined) {
+      clean.avatar = sanitizationService.sanitizeUrl(dto.avatar)
+      // Report it instead of silently dropping what the user typed
+      if (dto.avatar.trim() && !clean.avatar) {
+        throw new Error('Invalid avatar URL')
+      }
+    }
+
+    return clean
   }
 
   /**
