@@ -342,7 +342,7 @@ docker compose -f docker-compose.test.yml run --build test
 
 ### Test Results
 
-Measured 2026-12-26 with `vitest run --coverage` (Node 24): **39 test files, 828 tests, all passing**.
+Measured 2026-12-26 with `vitest run --coverage` (Node 24): **39 test files, 829 tests, all passing**.
 
 | Metric | Coverage |
 |--------|----------|

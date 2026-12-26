@@ -235,6 +235,14 @@ describe('when unsent changes are sent', () => {
     expect(await emails()).toEqual(['ada@server.test', 'grace@new.test'])
   })
 
+  it('stores the id of the server for later edits, so that they survive closing the app', async () => {
+    const change = { type: 'update', entity: 'user', entityId: 'offline_x', payload: {}, maxRetries: 3 } as const
+    const create = await indexedDbService.addPendingOperation({ ...change, type: 'create' })
+    await indexedDbService.addPendingOperation(change)
+    await indexedDbService.completeCreate(create, 'offline_x', '2')
+    expect(await indexedDbService.getUnsentOperations('user')).toMatchObject([{ type: 'update', entityId: '2' }])
+  })
+
   it('keeps an edit saved while the creation is being sent', async () => {
     setOnline(false)
     const { data: created } = await service().create(grace)
@@ -279,11 +287,12 @@ describe('when unsent changes are sent', () => {
 
 describe('what the user sees before the change is sent', () => {
   it('has a list offline after the caches have expired', async () => {
+    rows.set('2', { ...ada, id: '2', email: 'only-listed@server.test', last_name: 'Byron' })
     await list()
     setOnline(false)
     await expireCaches()
     await service().create(grace)
-    expect(await emails()).toEqual(['grace@new.test', 'ada@server.test'])
+    expect(await emails()).toEqual(['grace@new.test', 'ada@server.test', 'only-listed@server.test'])
     expect((await service().getList({ page: 1, pageSize: 6 }, 'lovelace')).data!.total).toBe(1)
     expect(await service().getById('1')).toMatchObject({ success: true })
   })
@@ -307,9 +316,10 @@ describe('what the user sees before the change is sent', () => {
 
   it('shows the new values after an online edit, although the answer holds only what was sent', async () => {
     await list()
-    await service().update('1', { firstName: 'Augusta' })
+    const { data: saved } = await service().update('1', { firstName: 'Augusta' })
+    expect(saved).toMatchObject({ id: '1', firstName: 'Augusta', email: 'ada@server.test' })
+    expect((await service().getById('1')).data).toEqual(saved)
     expect((await list()).data[0]).toMatchObject({ id: '1', firstName: 'Augusta', email: 'ada@server.test' })
-    expect((await service().getById('1')).data?.firstName).toBe('Augusta')
   })
 })
 
