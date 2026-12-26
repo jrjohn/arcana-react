@@ -20,6 +20,7 @@ export const APP_CONSTANTS = {
     DEFAULT_TTL: 300000, // 5 minutes
     LIST_TTL: 60000, // 1 minute for lists
     LONG_TTL: 3600000, // 1 hour for persistent
+    OFFLINE_TTL: 2592000000, // 30 days for the list shown without a connection
     LRU_MAX_ITEMS: 100,
   },
 

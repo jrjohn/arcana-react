@@ -9,6 +9,7 @@
 import { Link } from 'react-router-dom'
 import { useI18n } from '@core/providers/I18nProvider'
 import { useUserListViewModel } from '../viewmodels/userListViewModel'
+import { UnsentChangesNotice } from './UnsentChangesNotice'
 import type { User } from '@/app/domain/entities/user.model'
 import './UserListComponent.scss'
 
@@ -102,6 +103,12 @@ export function UserListComponent() {
           <button type="button" className="btn-close" onClick={handleDismissError}></button>
         </div>
       )}
+
+      <UnsentChangesNotice
+        changes={output.unsentChanges}
+        onRetry={() => void dispatch({ type: 'RETRY_REFUSED_CHANGES' })}
+        onDiscard={() => void dispatch({ type: 'DISCARD_REFUSED_CHANGES' })}
+      />
 
       {/* Search Bar */}
       <div className="card mb-4">

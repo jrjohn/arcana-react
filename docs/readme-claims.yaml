@@ -1,6 +1,6 @@
 version: 1
 # Every README "Key Features" / "Security Features" item mapped to wiring + tests.
-# Re-verified against origin/main on 2026-12-10. Checked by arch-qube rule `readme-claims`.
+# Re-verified against origin/main on 2026-12-10; offline-first on 2026-12-26. Checked by arch-qube rule `readme-claims`.
 claims:
   - id: clean-architecture
     readme: "Clean Architecture"
@@ -20,9 +20,20 @@ claims:
         from: src/app/data/repositories/userRepository.ts
       - symbol: indexedDbService
         from: src/app/data/repositories/userRepository.ts
+      - symbol: startServices
+        from: src/App.tsx
+      - symbol: UnsentChangesNotice
+        from: src/app/presentation/features/users/user-list/UserListComponent.tsx
     tests:
       - src/app/data/repositories/userRepository.test.ts
       - syncPendingOperations
+      - src/test/integration/offline-changes.integration.test.tsx
+      - sends them when the browser is back online
+      - sends them when the app starts, also one a closed tab left half sent
+      - is sent again on a timer, because no "online" event follows
+      - has a list offline after the caches have expired
+      - does not let fresh server data hide an unsent change
+      - is not sent again by itself, and is kept
       - src/app/data/storage/indexedDbService.test.ts
   - id: mvvm
     readme: "MVVM Input/Output/Effect"
@@ -131,6 +142,8 @@ claims:
     tests:
       - src/app/presentation/shared/components/ErrorBoundary/ErrorBoundary.test.tsx
 non_features:
+  - readme: "The last writer wins"
+    reason: Known-gap disclosure, not a feature claim
   - readme: "No rate limiting or request deduplication"
     reason: Known-gap disclosure, not a feature claim
   - readme: "CSRF token is generated client-side"

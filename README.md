@@ -36,16 +36,17 @@
 Every item below is checked on each CI build against `docs/readme-claims.yaml` (arch-qube rule `readme-claims`): the code must be wired in and covered by a test.
 
 - **Clean Architecture** - 4-layer separation (Core, Domain, Data, Presentation) with unidirectional dependencies
-- **Offline-First Design** - 3-tier cache (Memory → LRU → IndexedDB) in front of the API; writes made offline are queued in IndexedDB and replayed when the network comes back
+- **Offline-First Design** - 3-tier cache (Memory → LRU → IndexedDB) in front of the API; writes made offline, or that get no answer (timeout, lost connection), are queued in IndexedDB and sent later — see [Offline changes](#offline-changes) for the exact rules and limits
 - **MVVM Input/Output/Effect** - Unidirectional Data Flow for predictable state
 - **Type-Safe Navigation** - Centralized NavGraph with typed route builders
 - **Dependency Injection** - React Context-based DI container with service tokens
 - **Auth Token Management** - Bearer token from localStorage attached by an Axios interceptor (plain localStorage, not encrypted storage)
-- **i18n** - 6 languages (en, zh, zh-TW, es, fr, de) via a self-written `I18nProvider` (no react-i18next)
+- **i18n** - 6 languages (en, zh, zh-TW, es, fr, de) via a self-written `I18nProvider` (no react-i18next); es, fr and de are only partly translated and show English for the rest
 - **Theme System** - Light/Dark/System themes with CSS custom properties
 
 ### Known gaps
 
+- The last writer wins: edits are not checked against changes other people made on the server, and a creation whose answer was lost can create the user twice (see [Offline changes](#offline-changes)).
 - No rate limiting or request deduplication on the client.
 - CSRF token is generated client-side (a real deployment needs a server-issued token).
 - No APM / Sentry integration.
@@ -59,7 +60,7 @@ Every item below is checked on each CI build against `docs/readme-claims.yaml` (
 | **State Management** | React Hooks + useReducer (UDF pattern) |
 | **Routing** | React Router 7 (react-router-dom) |
 | **HTTP Client** | Axios with interceptors |
-| **Caching** | In-memory Map + self-written LRU/TTL cache + native IndexedDB API |
+| **Caching** | In-memory Map + self-written LRU/TTL cache + IndexedDB through Dexie 4 |
 | **Styling** | Bootstrap 5.3 |
 | **i18n** | Self-written `I18nProvider` (React Context) |
 | **Testing** | Vitest + React Testing Library |
@@ -220,18 +221,35 @@ graph TD
     IDB -->|Hit| UpdateLRU[Update LRU] --> UpdateMemory
     IDB -->|Miss| API[API Request]
     API -->|Success| UpdateIDB[Update IndexedDB] --> UpdateLRU
-    API -->|Network error on write| Pending[Queue pending operation in IndexedDB]
-    Pending -->|back online| Sync[UserRepository.syncPendingOperations]
+    API -->|No answer to a write| Pending[Queue the change in IndexedDB]
+    Pending -->|back online, app start, timer| Sync[UserRepository.syncPendingOperations]
+    Sync -->|refused with 4xx| Refused[Kept and shown: send again or discard]
 ```
 
 Single-user lookups walk all three tiers; list queries skip the memory tier.
+
+### Offline changes
+
+| Situation | What happens |
+|-----------|--------------|
+| Create, edit or delete while offline, or the request times out or loses its connection | The change is stored in IndexedDB and the UI shows it at once. |
+| When it is sent | When the browser reports that it is back online, when the app starts, and on a timer (30 s, doubling up to 5 min) after a failed attempt. Only while the app is open: there is no service worker. |
+| No answer, HTTP 5xx, 408, 425 or 429 while sending | The change stays queued, however often it fails. |
+| Any other HTTP 4xx while sending | The change is kept but not sent again by itself. The user list shows it with the reason and offers "Send again" and "Discard". A newer edit of the same user corrects it. |
+| HTTP 4xx or 5xx on a write made online | Nothing is queued; the form shows the error. |
+| Fresh data from the server | Never hides an unsent change: the change is laid over what the server sent. |
+| Someone else changed the same user meanwhile | The queued fields overwrite the server's when they are sent (last writer wins). The API has no version or timestamp to detect it. The user form always submits all four fields. |
+| A creation whose answer was lost | It is sent again and **can create the user twice**: the API has no idempotency key. Repeated edits and deletions are harmless. |
+| List without a connection | Shows every user this browser has loaded, plus the unsent changes. It is kept for 30 days after the last online use. A user deleted by someone else stays in it until then. |
+
+The default API (`reqres.in`) is a demo that accepts writes but does not store them, so the old values come back once the cache expires. Point the app at a real backend to keep changes.
 
 ### Cache Configuration (from `app.constants.ts` / storage services)
 | Layer | Storage | TTL | Max Size |
 |-------|---------|-----|----------|
 | Memory | In-memory Map | none (evicted by size) | 100 items |
 | LRU | Self-written LRU | 5 min (lists: 1 min) | 500 items |
-| IndexedDB | Browser DB | per entry (default 5 min, lists 1 min) | browser quota |
+| IndexedDB | Browser DB | users 1 h, lists 1 min, offline list 30 days | browser quota |
 | API | Network | - | - |
 
 ## Dependency Injection
@@ -275,16 +293,16 @@ buildPath(Routes.USER_DETAIL, { id: user.id })   // '/users/42'
 
 ## Internationalization
 
-Self-written `I18nProvider` (React Context, `src/app/core/providers/I18nProvider.tsx`), about 170 keys per language (counted 2026-12-10):
+Self-written `I18nProvider` (React Context, `src/app/core/providers/I18nProvider.tsx`), 176 English keys (counted 2026-12-26). Keys a language lacks fall back as shown:
 
-| Language | Code |
-|----------|------|
-| English | en |
-| Simplified Chinese | zh |
-| Traditional Chinese | zh-TW |
-| Spanish | es |
-| French | fr |
-| German | de |
+| Language | Code | Translated |
+|----------|------|------------|
+| English | en | all |
+| Simplified Chinese | zh | all |
+| Traditional Chinese | zh-TW | partly; the rest is Simplified Chinese |
+| Spanish | es | 23 keys; the rest is English |
+| French | fr | 23 keys; the rest is English |
+| German | de | 23 keys; the rest is English |
 
 ## Getting Started
 
@@ -324,14 +342,14 @@ docker compose -f docker-compose.test.yml run --build test
 
 ### Test Results
 
-Measured 2026-12-10 with `vitest run --coverage` in `node:26-alpine` (same as CI): **35 test files, 720 tests, all passing**.
+Measured 2026-12-26 with `vitest run --coverage` (Node 24): **39 test files, 828 tests, all passing**.
 
 | Metric | Coverage |
 |--------|----------|
-| Statements | 92.4% |
-| Branches | 87.6% |
-| Functions | 87.9% |
-| Lines | 92.9% |
+| Statements | 94.3% |
+| Branches | 89.8% |
+| Functions | 90.9% |
+| Lines | 94.8% |
 
 There are no E2E / Playwright tests yet.
 
@@ -344,7 +362,7 @@ There are no E2E / Playwright tests yet.
 - **Auth Token Management**: Bearer token read from plain localStorage by an Axios interceptor
 - **Request ID Tracking**: UUID `X-Request-ID` header on each API request
 - **Network Status Detection**: Offline-aware operations
-- **401 Handling**: Automatic token cleanup and redirect
+- **401 Handling**: The stored token and user are removed and an `auth:unauthorized` event is dispatched. Nothing listens to that event yet, so there is no redirect to a login page
 - **Error Boundaries**: Graceful error handling at root and feature (route) level
 
 ## Performance Optimizations
@@ -362,7 +380,7 @@ There are no E2E / Playwright tests yet.
 
 ## License
 
-No `LICENSE` file is committed yet (the previous README said MIT and linked a file that does not exist). Until one is added, no license is granted.
+MIT, see [LICENSE](LICENSE).
 
 ---
 

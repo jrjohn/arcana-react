@@ -93,14 +93,20 @@ class ApiService {
     // Response interceptor
     this.client.interceptors.response.use(
       (response) => response,
-      (error: AxiosError) => this.handleError(error)
+      (error: AxiosError | AppError) => this.handleError(error)
     )
   }
 
   /**
    * Handle API errors
    */
-  private handleError(error: AxiosError): Promise<never> {
+  private handleError(error: AxiosError | AppError): Promise<never> {
+    // Rejected by one of our own request interceptors: already classified
+    if (error instanceof AppError) {
+      this.errorSubject.next({ error, config: {}, timestamp: new Date() })
+      return Promise.reject(error)
+    }
+
     let appError: AppError
 
     if (error.response) {

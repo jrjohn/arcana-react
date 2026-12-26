@@ -226,16 +226,13 @@ class IndexedDbService {
   }
 
   /**
-   * Get pending operations by entity
+   * Get everything the server does not have yet for an entity, oldest first: waiting operations,
+   * refused ones ('failed') and those left at 'processing' by a tab that closed while sending.
    */
-  async getPendingOperationsByEntity(entity: string): Promise<PendingOperation[]> {
+  async getUnsentOperations(entity: string): Promise<PendingOperation[]> {
     await this.ensureReady()
 
-    return await this.db.pendingOperations
-      .where('entity')
-      .equals(entity)
-      .and((op) => op.status === 'pending')
-      .toArray()
+    return await this.db.pendingOperations.where('entity').equals(entity).sortBy('id')
   }
 
   /**
@@ -252,6 +249,18 @@ class IndexedDbService {
   async deletePendingOperation(id: number): Promise<void> {
     await this.ensureReady()
     await this.db.pendingOperations.delete(id)
+  }
+
+  /**
+   * Finish a sent creation: later operations of that record now go to the id the server gave it.
+   * One transaction, so no operation can be left pointing at the offline id.
+   */
+  async completeCreate(id: number, offlineId: string, serverId: string): Promise<void> {
+    await this.ensureReady()
+    await this.db.transaction('rw', this.db.pendingOperations, async () => {
+      await this.db.pendingOperations.delete(id)
+      await this.db.pendingOperations.where('entityId').equals(offlineId).modify({ entityId: serverId })
+    })
   }
 
   /**

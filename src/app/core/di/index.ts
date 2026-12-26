@@ -4,4 +4,4 @@
 
 export { DIContainer, container, ServiceTokens, type ServiceMap, type ServiceToken } from './container'
 export { DIProvider, useDIContainer, useService, useUserService } from './DIProvider'
-export { configureServices } from './serviceConfig'
+export { configureServices, startServices } from './serviceConfig'

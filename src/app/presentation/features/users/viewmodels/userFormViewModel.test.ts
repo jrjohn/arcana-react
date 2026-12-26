@@ -21,6 +21,10 @@ const mockUserService: UserService = {
   isOnline: vi.fn().mockReturnValue(true),
   syncPendingOperations: vi.fn(),
   clearCache: vi.fn(),
+  getUnsentChanges: vi.fn().mockResolvedValue({ waiting: 0, refused: [] }),
+  onUnsentChangesUpdated: vi.fn().mockReturnValue(() => {}),
+  retryRefusedChanges: vi.fn(),
+  discardRefusedChanges: vi.fn(),
 }
 
 vi.mock('@/app/core/di', () => ({

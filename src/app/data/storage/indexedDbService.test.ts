@@ -270,23 +270,17 @@ describe('IndexedDbService', () => {
     })
   })
 
-  describe('getPendingOperationsByEntity', () => {
-    it('returns operations filtered by entity', async () => {
+  describe('getUnsentOperations', () => {
+    it('returns the operations of the entity in the order they were queued, refused ones included', async () => {
       const ops: PendingOperation[] = [
         { id: 1, type: 'create', entity: 'user', entityId: 'u1', payload: null, timestamp: 100, retries: 0, maxRetries: 3, status: 'pending' },
+        { id: 2, type: 'update', entity: 'user', entityId: 'u2', payload: null, timestamp: 100, retries: 0, maxRetries: 3, status: 'failed' },
       ]
+      const equals = vi.fn().mockReturnValue({ sortBy: vi.fn().mockResolvedValue(ops) })
+      tables.pendingOperations.where.mockReturnValue({ equals })
 
-      tables.pendingOperations.where.mockReturnValue({
-        equals: vi.fn().mockReturnValue({
-          and: vi.fn().mockReturnValue({
-            toArray: vi.fn().mockResolvedValue(ops),
-          }),
-        }),
-      })
-
-      const result = await service.getPendingOperationsByEntity('user')
-
-      expect(result).toEqual(ops)
+      expect(await service.getUnsentOperations('user')).toEqual(ops)
+      expect(equals).toHaveBeenCalledWith('user')
     })
   })
 

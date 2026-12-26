@@ -20,6 +20,10 @@ function createMockUserService(): UserService {
     isOnline: () => true,
     syncPendingOperations: async () => {},
     clearCache: async () => {},
+    getUnsentChanges: async () => ({ waiting: 0, refused: [] }),
+    onUnsentChangesUpdated: () => () => {},
+    retryRefusedChanges: async () => {},
+    discardRefusedChanges: async () => {},
   } as unknown as UserService
 }
 

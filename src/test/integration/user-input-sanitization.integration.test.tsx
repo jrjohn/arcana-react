@@ -30,7 +30,7 @@ vi.mock('@/app/data/storage/indexedDbService', () => ({
     deleteCache: async (key: string) => void idb.cache.delete(key),
     clearCacheByPrefix: async () => idb.cache.clear(),
     addPendingOperation: async (op: { type: string; payload: unknown }) => idb.pending.push(op),
-    getPendingOperationsByEntity: async () => [],
+    getUnsentOperations: async () => [],
   },
 }))
 

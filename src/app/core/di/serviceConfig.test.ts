@@ -4,7 +4,7 @@
 
 import { describe, it, expect, vi } from 'vitest'
 import { DIContainer, ServiceTokens } from './container'
-import { configureServices, configureTestServices } from './serviceConfig'
+import { configureServices, configureTestServices, startServices } from './serviceConfig'
 import type { UserService } from '@/app/domain/services/userService'
 
 // Mock the real userServiceImpl to avoid real HTTP calls in unit tests
@@ -18,6 +18,10 @@ vi.mock('@/app/data/services/impl/userServiceImpl', () => ({
     isOnline: vi.fn().mockReturnValue(true),
     syncPendingOperations: vi.fn(),
     clearCache: vi.fn(),
+    getUnsentChanges: vi.fn().mockResolvedValue({ waiting: 0, refused: [] }),
+    onUnsentChangesUpdated: vi.fn().mockReturnValue(() => {}),
+    retryRefusedChanges: vi.fn(),
+    discardRefusedChanges: vi.fn(),
   },
 }))
 
@@ -35,6 +39,10 @@ function makeMockUserService(overrides: Partial<UserService> = {}): UserService 
     isOnline: vi.fn().mockReturnValue(true),
     syncPendingOperations: vi.fn(),
     clearCache: vi.fn(),
+    getUnsentChanges: vi.fn().mockResolvedValue({ waiting: 0, refused: [] }),
+    onUnsentChangesUpdated: vi.fn().mockReturnValue(() => {}),
+    retryRefusedChanges: vi.fn(),
+    discardRefusedChanges: vi.fn(),
     ...overrides,
   } as unknown as UserService
 }
@@ -80,5 +88,27 @@ describe('configureTestServices', () => {
     configureTestServices(container, {})
     const svc = container.resolve(ServiceTokens.UserService)
     expect(svc).toBeDefined()
+  })
+})
+
+describe('startServices', () => {
+  it('sends what an earlier visit left unsent', async () => {
+    const container = new DIContainer()
+    const service = makeMockUserService()
+    container.register(ServiceTokens.UserService, service)
+
+    await startServices(container)
+    expect(service.syncPendingOperations).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not keep the app from starting if the queue cannot be read', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const container = new DIContainer()
+    const syncPendingOperations = vi.fn().mockRejectedValue(new Error('no IndexedDB'))
+    container.register(ServiceTokens.UserService, makeMockUserService({ syncPendingOperations }))
+
+    await expect(startServices(container)).resolves.toBeUndefined()
+    expect(log).toHaveBeenCalled()
+    log.mockRestore()
   })
 })

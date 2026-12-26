@@ -89,6 +89,13 @@ translations.set('en', {
   'user.list.no.results': 'No users found',
   'user.list.empty.message': 'Get started by creating your first user',
   'user.list.empty.search': 'No users match your search criteria',
+  'user.unsent.waiting': '{{count}} change(s) not on the server yet. They are sent automatically.',
+  'user.unsent.refused': 'The server refused {{count}} change(s). They are kept here until you decide.',
+  'user.unsent.create': 'Create {{name}}',
+  'user.unsent.update': 'Update {{name}}',
+  'user.unsent.delete': 'Delete {{name}}',
+  'user.unsent.retry': 'Send again',
+  'user.unsent.discard': 'Discard',
 
   // User Detail
   'user.detail.title': 'User Details',
@@ -289,6 +296,13 @@ translations.set('zh', {
   'user.list.no.results': '未找到用户',
   'user.list.empty.message': '从创建您的第一个用户开始',
   'user.list.empty.search': '没有用户匹配您的搜索条件',
+  'user.unsent.waiting': '{{count}} 项更改尚未送达服务器，将自动发送。',
+  'user.unsent.refused': '服务器拒绝了 {{count}} 项更改。在您决定之前会保留在此设备上。',
+  'user.unsent.create': '创建 {{name}}',
+  'user.unsent.update': '更新 {{name}}',
+  'user.unsent.delete': '删除 {{name}}',
+  'user.unsent.retry': '重新发送',
+  'user.unsent.discard': '放弃',
 
   // User Detail
   'user.detail.title': '用户详情',
@@ -454,6 +468,13 @@ zhTW['user.list.search.placeholder'] = '按姓名或電子郵件搜尋...'
 zhTW['user.list.empty.message'] = '從建立您的第一個使用者開始'
 zhTW['user.list.empty.search'] = '沒有使用者符合您的搜尋條件'
 zhTW['user.list.no.results'] = '未找到使用者'
+zhTW['user.unsent.waiting'] = '{{count}} 項變更尚未送達伺服器，將自動傳送。'
+zhTW['user.unsent.refused'] = '伺服器拒絕了 {{count}} 項變更。在您決定之前會保留在此裝置上。'
+zhTW['user.unsent.create'] = '建立 {{name}}'
+zhTW['user.unsent.update'] = '更新 {{name}}'
+zhTW['user.unsent.delete'] = '刪除 {{name}}'
+zhTW['user.unsent.retry'] = '重新傳送'
+zhTW['user.unsent.discard'] = '捨棄'
 zhTW['nav.main.menu'] = '主選單'
 zhTW['nav.home'] = '儀表板'
 zhTW['nav.users'] = '使用者管理'
@@ -477,6 +498,13 @@ translations.set('es', {
   'user.list.subtitle': 'Gestionar y ver todos los usuarios',
   'user.list.create': 'Crear Nuevo Usuario',
   'user.list.search.placeholder': 'Buscar por nombre o correo...',
+  'user.unsent.waiting': '{{count}} cambio(s) aún no están en el servidor. Se envían automáticamente.',
+  'user.unsent.refused': 'El servidor rechazó {{count}} cambio(s). Se conservan aquí hasta que usted decida.',
+  'user.unsent.create': 'Crear {{name}}',
+  'user.unsent.update': 'Actualizar {{name}}',
+  'user.unsent.delete': 'Eliminar {{name}}',
+  'user.unsent.retry': 'Enviar de nuevo',
+  'user.unsent.discard': 'Descartar',
   'nav.main.menu': 'MENÚ PRINCIPAL',
   'nav.home': 'Panel',
   'nav.users': 'Gestión de Usuarios',
@@ -498,6 +526,13 @@ translations.set('fr', {
   'user.list.subtitle': 'Gérer et voir tous les utilisateurs',
   'user.list.create': 'Créer un Nouvel Utilisateur',
   'user.list.search.placeholder': 'Rechercher par nom ou email...',
+  'user.unsent.waiting': '{{count}} modification(s) pas encore sur le serveur. Envoi automatique.',
+  'user.unsent.refused': 'Le serveur a refusé {{count}} modification(s). Elles sont conservées ici jusqu’à votre décision.',
+  'user.unsent.create': 'Créer {{name}}',
+  'user.unsent.update': 'Modifier {{name}}',
+  'user.unsent.delete': 'Supprimer {{name}}',
+  'user.unsent.retry': 'Renvoyer',
+  'user.unsent.discard': 'Abandonner',
   'nav.main.menu': 'MENU PRINCIPAL',
   'nav.home': 'Tableau de Bord',
   'nav.users': 'Gestion des Utilisateurs',
@@ -519,6 +554,13 @@ translations.set('de', {
   'user.list.subtitle': 'Alle Benutzer verwalten und anzeigen',
   'user.list.create': 'Neuen Benutzer Erstellen',
   'user.list.search.placeholder': 'Nach Name oder E-Mail suchen...',
+  'user.unsent.waiting': '{{count}} Änderung(en) noch nicht auf dem Server. Sie werden automatisch gesendet.',
+  'user.unsent.refused': 'Der Server hat {{count}} Änderung(en) abgelehnt. Sie bleiben hier, bis Sie entscheiden.',
+  'user.unsent.create': '{{name}} erstellen',
+  'user.unsent.update': '{{name}} ändern',
+  'user.unsent.delete': '{{name}} löschen',
+  'user.unsent.retry': 'Erneut senden',
+  'user.unsent.discard': 'Verwerfen',
   'nav.main.menu': 'HAUPTMENÜ',
   'nav.home': 'Dashboard',
   'nav.users': 'Benutzerverwaltung',
