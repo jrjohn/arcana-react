@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/jrjohn/arcana-react/compare/v1.3.0...v1.3.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* keep changes made offline and send them later ([#348](https://github.com/jrjohn/arcana-react/issues/348)) ([5c9e917](https://github.com/jrjohn/arcana-react/commit/5c9e917fa234e60f12e38e11a5ab1d3a06a70017))
+
 ## [1.3.0](https://github.com/jrjohn/arcana-react/compare/v1.2.29...v1.3.0) (2026-12-25)
 
 
