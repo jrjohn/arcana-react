@@ -4,6 +4,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { AxiosHeaders } from 'axios'
+import { AppError } from '@/app/domain/entities/app-error.model'
 
 // ---------------------------------------------------------------------------
 // Use vi.hoisted() so mock variables are available in vi.mock() factories
@@ -320,6 +321,18 @@ describe('ApiService', () => {
 
     it('response interceptor use function is a mock', () => {
       expect(typeof mockClient.interceptors.response.use).toBe('function')
+    })
+  })
+
+  describe('request rejected before it is sent', () => {
+    it('keeps the network error, so that the write is queued', async () => {
+      const offline = AppError.network('No internet connection')
+      const seen = vi.fn()
+      const subscription = apiService.errors$.subscribe(seen)
+
+      await expect(responseErrorHandler(offline)).rejects.toBe(offline)
+      expect(seen).toHaveBeenCalledWith(expect.objectContaining({ error: offline }))
+      subscription.unsubscribe()
     })
   })
 })

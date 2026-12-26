@@ -47,6 +47,7 @@ const defaultOutput: UserListOutput = {
   error: null,
   successMessage: null,
   isOnline: true,
+  unsentChanges: { waiting: 0, refused: [] as Array<{ type: 'create' | 'update' | 'delete'; userName: string; reason: string }> },
   filteredUsers: mockUsers,
   startItem: 1,
   endItem: 6,

@@ -308,4 +308,23 @@ describe('AppError', () => {
       expect(ErrorSeverity.CRITICAL).toBe('CRITICAL')
     })
   })
+
+  describe('what to do with a request that failed', () => {
+    it.each([408, 425, 429, 500, 503, 504])('HTTP %i may work later', (status) => {
+      const error = AppError.fromHttpStatus(status)
+      expect(error.status).toBe(status)
+      expect(error.isRetryable()).toBe(true)
+      expect(error.isRefusal()).toBe(false)
+    })
+
+    it.each([400, 401, 403, 404, 409, 410, 422])('HTTP %i is a refusal', (status) => {
+      const error = AppError.fromHttpStatus(status)
+      expect(error.isRetryable()).toBe(false)
+      expect(error.isRefusal()).toBe(true)
+    })
+
+    it('no answer is not a refusal', () => {
+      expect(AppError.network('Server not responding').isRefusal()).toBe(false)
+    })
+  })
 })

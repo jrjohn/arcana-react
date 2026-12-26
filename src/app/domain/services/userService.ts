@@ -12,6 +12,7 @@ import type {
   PaginatedResponse,
   PaginationParams,
 } from '@/app/domain/entities/user.model'
+import type { UnsentUserChanges } from '@/app/domain/entities/unsent-changes.model'
 
 /**
  * Result wrapper for service operations
@@ -62,6 +63,26 @@ export interface UserService {
    * Sync pending offline operations
    */
   syncPendingOperations(): Promise<void>
+
+  /**
+   * Get the changes the server does not have yet
+   */
+  getUnsentChanges(): Promise<UnsentUserChanges>
+
+  /**
+   * Call the listener whenever a change was queued, sent or refused. Returns the unsubscribe function.
+   */
+  onUnsentChangesUpdated(listener: () => void): () => void
+
+  /**
+   * Send the refused changes again
+   */
+  retryRefusedChanges(): Promise<void>
+
+  /**
+   * Give up the refused changes; the server's version is shown again
+   */
+  discardRefusedChanges(): Promise<void>
 
   /**
    * Clear all cached data

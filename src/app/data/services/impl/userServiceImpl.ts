@@ -6,6 +6,7 @@
 // =============================================================================
 
 import type { UserService, ServiceResult } from '@/app/domain/services/userService'
+import type { UnsentUserChanges } from '@/app/domain/entities/unsent-changes.model'
 import type {
   User,
   CreateUserDto,
@@ -138,6 +139,23 @@ class UserServiceImpl implements UserService {
    */
   async syncPendingOperations(): Promise<void> {
     await userRepository.syncPendingOperations()
+  }
+
+  async getUnsentChanges(): Promise<UnsentUserChanges> {
+    return userRepository.getUnsentChanges()
+  }
+
+  onUnsentChangesUpdated(listener: () => void): () => void {
+    const subscription = userRepository.queueUpdates$.subscribe(listener)
+    return () => subscription.unsubscribe()
+  }
+
+  async retryRefusedChanges(): Promise<void> {
+    await userRepository.retryRefusedChanges()
+  }
+
+  async discardRefusedChanges(): Promise<void> {
+    await userRepository.discardRefusedChanges()
   }
 
   /**

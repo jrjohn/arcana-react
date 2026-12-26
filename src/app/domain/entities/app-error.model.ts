@@ -30,6 +30,9 @@ export const ErrorSeverity = {
 
 export type ErrorSeverity = (typeof ErrorSeverity)[keyof typeof ErrorSeverity]
 
+/** 4xx answers that ask the client to try the same request later: timeout, too early, rate limit */
+const TEMPORARY_CLIENT_ERRORS = new Set([408, 425, 429])
+
 /**
  * Application Error class
  * Standardized error handling across the application
@@ -41,6 +44,8 @@ export class AppError extends Error {
   readonly timestamp: Date
   readonly details?: Record<string, unknown>
   readonly originalError?: Error
+  /** HTTP status, if the server answered */
+  readonly status?: number
 
   constructor(
     message: string,
@@ -50,6 +55,7 @@ export class AppError extends Error {
       code?: string
       details?: Record<string, unknown>
       originalError?: Error
+      status?: number
     }
   ) {
     super(message)
@@ -60,6 +66,7 @@ export class AppError extends Error {
     this.timestamp = new Date()
     this.details = options?.details
     this.originalError = options?.originalError
+    this.status = options?.status
 
     // Maintain proper stack trace (V8 engines like Chrome/Node)
     const ErrorConstructor = Error as ErrorConstructor & {
@@ -149,6 +156,11 @@ export class AppError extends Error {
    * Create from HTTP status code
    */
   static fromHttpStatus(status: number, message?: string): AppError {
+    const { message: text, category, severity, code, details } = AppError.categorize(status, message)
+    return new AppError(text, category, { severity, code, details, status })
+  }
+
+  private static categorize(status: number, message?: string): AppError {
     switch (status) {
       case 400:
         return AppError.validation(message ?? 'Bad request')
@@ -173,9 +185,19 @@ export class AppError extends Error {
    * Check if error is retryable
    */
   isRetryable(): boolean {
+    if (this.status !== undefined) {
+      return this.status >= 500 || TEMPORARY_CLIENT_ERRORS.has(this.status)
+    }
     return (
       this.category === ErrorCategory.NETWORK || this.category === ErrorCategory.SERVER
     )
+  }
+
+  /**
+   * Check if the server refused the request for good: sending it again would not help
+   */
+  isRefusal(): boolean {
+    return this.status !== undefined && this.status >= 400 && !this.isRetryable()
   }
 
   /**

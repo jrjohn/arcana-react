@@ -3,11 +3,12 @@ import { ApplicationRoutes } from './routes'
 import { AuthProvider } from '@core/providers/AuthProvider'
 import { I18nProvider } from '@core/providers/I18nProvider'
 import { ThemeProvider } from '@core/providers/ThemeProvider'
-import { DIProvider, container, configureServices } from '@core/di'
+import { DIProvider, container, configureServices, startServices } from '@core/di'
 import { ErrorBoundary } from '@shared/components/ErrorBoundary/ErrorBoundary'
 
 // Configure DI container at app startup (composition root)
 configureServices(container)
+void startServices(container)
 
 /**
  * Root error handler for logging critical errors

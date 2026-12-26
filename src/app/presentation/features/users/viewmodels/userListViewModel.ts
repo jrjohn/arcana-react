@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { User, PaginatedResponse } from '@/app/domain/entities/user.model'
+import type { UnsentUserChanges } from '@/app/domain/entities/unsent-changes.model'
 import { useUserService } from '@/app/core/di'
 
 // =============================================================================
@@ -26,6 +27,8 @@ export type UserListInput =
   | { type: 'CLEAR_SEARCH' }
   | { type: 'CHANGE_PAGE'; page: number }
   | { type: 'DELETE_USER'; user: User }
+  | { type: 'RETRY_REFUSED_CHANGES' }
+  | { type: 'DISCARD_REFUSED_CHANGES' }
   | { type: 'DISMISS_ERROR' }
   | { type: 'DISMISS_SUCCESS' }
   | { type: 'NAVIGATE_TO_CREATE' }
@@ -51,6 +54,7 @@ export interface UserListOutput {
   error: string | null
   successMessage: string | null
   isOnline: boolean
+  unsentChanges: UnsentUserChanges
 
   // Computed values
   filteredUsers: User[]
@@ -83,6 +87,7 @@ interface UserListState {
   error: string | null
   successMessage: string | null
   isOnline: boolean
+  unsentChanges: UnsentUserChanges
   pendingEffect: UserListEffect | null
 }
 
@@ -100,6 +105,7 @@ type UserListAction =
   | { type: 'SET_USERS'; payload: PaginatedResponse<User> }
   | { type: 'REMOVE_USER'; payload: string }
   | { type: 'SET_ONLINE'; payload: boolean }
+  | { type: 'SET_UNSENT'; payload: UnsentUserChanges }
   | { type: 'SET_EFFECT'; payload: UserListEffect | null }
   | { type: 'CLEAR_EFFECT' }
 
@@ -119,6 +125,7 @@ const initialState: UserListState = {
   error: null,
   successMessage: null,
   isOnline: true,
+  unsentChanges: { waiting: 0, refused: [] },
   pendingEffect: null,
 }
 
@@ -154,6 +161,8 @@ function userListReducer(state: UserListState, action: UserListAction): UserList
       }
     case 'SET_ONLINE':
       return { ...state, isOnline: action.payload }
+    case 'SET_UNSENT':
+      return { ...state, unsentChanges: action.payload }
     case 'SET_EFFECT':
       return { ...state, pendingEffect: action.payload }
     case 'CLEAR_EFFECT':
@@ -291,6 +300,12 @@ export function useUserListViewModel(): UseUserListViewModel {
         case 'DELETE_USER':
           await handleDeleteUser(input.user)
           break
+        case 'RETRY_REFUSED_CHANGES':
+          await userService.retryRefusedChanges()
+          break
+        case 'DISCARD_REFUSED_CHANGES':
+          await userService.discardRefusedChanges()
+          break
         case 'DISMISS_ERROR':
           internalDispatch({ type: 'SET_ERROR', payload: null })
           break
@@ -308,7 +323,7 @@ export function useUserListViewModel(): UseUserListViewModel {
           break
       }
     },
-    [state.currentPage, state.totalPages, fetchUsers, handleDeleteUser]
+    [state.currentPage, state.totalPages, fetchUsers, handleDeleteUser, userService]
   )
 
   // ==========================================================================
@@ -322,6 +337,22 @@ export function useUserListViewModel(): UseUserListViewModel {
       internalDispatch({ type: 'SET_ONLINE', payload: userService.isOnline() })
     }
   }, [dispatch, userService])
+
+  // ==========================================================================
+  // Unsent Changes (queued offline, or refused by the server)
+  // ==========================================================================
+
+  useEffect(() => {
+    const loadUnsentChanges = async () => {
+      internalDispatch({ type: 'SET_UNSENT', payload: await userService.getUnsentChanges() })
+    }
+    const unsubscribe = userService.onUnsentChangesUpdated(() => {
+      void loadUnsentChanges()
+      void fetchUsers(state.currentPage, 'Failed to refresh users')
+    })
+    void loadUnsentChanges()
+    return unsubscribe
+  }, [userService, fetchUsers, state.currentPage])
 
   // ==========================================================================
   // Computed Output
@@ -346,6 +377,7 @@ export function useUserListViewModel(): UseUserListViewModel {
     error: state.error,
     successMessage: state.successMessage,
     isOnline: state.isOnline,
+    unsentChanges: state.unsentChanges,
     filteredUsers,
     startItem,
     endItem,

@@ -26,6 +26,19 @@ export function configureServices(container: DIContainer): void {
 }
 
 /**
+ * Send what an earlier visit could not send. The browser reports no "online" event for a page that
+ * is opened with a working connection, so this cannot be left to the reconnect handler.
+ */
+export async function startServices(container: DIContainer): Promise<void> {
+  try {
+    await container.resolve(ServiceTokens.UserService).syncPendingOperations()
+  } catch (error) {
+    // The queue is untouched; the next reconnect or start tries again
+    console.error('[Startup] Could not send the unsent changes:', error)
+  }
+}
+
+/**
  * Configure services with mock implementations (for testing)
  */
 export function configureTestServices(

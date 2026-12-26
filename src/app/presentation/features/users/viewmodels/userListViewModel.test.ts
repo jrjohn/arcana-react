@@ -21,6 +21,10 @@ const mockUserService: UserService = {
   isOnline: vi.fn().mockReturnValue(true),
   syncPendingOperations: vi.fn(),
   clearCache: vi.fn(),
+  getUnsentChanges: vi.fn().mockResolvedValue({ waiting: 0, refused: [] }),
+  onUnsentChangesUpdated: vi.fn().mockReturnValue(() => {}),
+  retryRefusedChanges: vi.fn(),
+  discardRefusedChanges: vi.fn(),
 }
 
 vi.mock('@/app/core/di', () => ({
@@ -721,5 +725,30 @@ describe('useUserListViewModel', () => {
     })
 
     expect(result.current.output.isOnline).toBe(false)
+  })
+
+  describe('unsent changes', () => {
+    it('shows them, and reloads both them and the list when the queue changes', async () => {
+      vi.mocked(mockUserService.getList).mockResolvedValue(createPaginatedResponse([createMockUser()]))
+      const refused = [{ type: 'update' as const, userName: 'John Doe', reason: 'bad' }]
+      vi.mocked(mockUserService.getUnsentChanges).mockResolvedValueOnce({ waiting: 1, refused: [] })
+      const { result, unmount } = renderHook(() => useUserListViewModel())
+      await waitFor(() => expect(result.current.output.unsentChanges.waiting).toBe(1))
+
+      vi.mocked(mockUserService.getUnsentChanges).mockResolvedValueOnce({ waiting: 0, refused })
+      const loads = vi.mocked(mockUserService.getList).mock.calls.length
+      act(() => vi.mocked(mockUserService.onUnsentChangesUpdated).mock.lastCall![0]())
+      await waitFor(() => expect(result.current.output.unsentChanges).toEqual({ waiting: 0, refused }))
+      expect(vi.mocked(mockUserService.getList).mock.calls.length).toBe(loads + 1)
+      unmount()
+    })
+
+    it('passes the decision about refused changes on', async () => {
+      const { result } = renderHook(() => useUserListViewModel())
+      await act(() => result.current.dispatch({ type: 'RETRY_REFUSED_CHANGES' }))
+      expect(mockUserService.retryRefusedChanges).toHaveBeenCalledTimes(1)
+      await act(() => result.current.dispatch({ type: 'DISCARD_REFUSED_CHANGES' }))
+      expect(mockUserService.discardRefusedChanges).toHaveBeenCalledTimes(1)
+    })
   })
 })

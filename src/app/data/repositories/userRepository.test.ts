@@ -3,6 +3,7 @@
 // =============================================================================
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { AppError } from '@/app/domain/entities/app-error.model'
 import type { User, CreateUserDto, UpdateUserDto } from '@/app/domain/entities/user.model'
 import type { UserApiDto, PaginatedApiResponse } from '../mappers/userMapper'
 
@@ -13,7 +14,7 @@ const {
   mockMemoryGet, mockMemorySet, mockMemoryDelete, mockMemoryClearByPrefix, mockMemoryStats,
   mockLruGet, mockLruSet, mockLruDelete, mockLruClearByPrefix, mockLruStats,
   mockIdbGetCache, mockIdbSetCache, mockIdbDeleteCache, mockIdbClearCacheByPrefix,
-  mockIdbAddPendingOp, mockIdbGetPendingByEntity, mockIdbUpdatePendingOp, mockIdbDeletePendingOp, mockIdbGetStats,
+  mockIdbAddPendingOp, mockIdbGetPendingByEntity, mockIdbUpdatePendingOp, mockIdbDeletePendingOp, mockIdbGetStats, mockIdbCompleteCreate,
   mockApiGet, mockApiPost, mockApiPut, mockApiDelete,
   mockIsCurrentlyOnline,
 } = vi.hoisted(() => ({
@@ -36,6 +37,7 @@ const {
   mockIdbAddPendingOp: vi.fn().mockResolvedValue(1),
   mockIdbGetPendingByEntity: vi.fn().mockResolvedValue([]),
   mockIdbUpdatePendingOp: vi.fn().mockResolvedValue(undefined),
+  mockIdbCompleteCreate: vi.fn().mockResolvedValue(undefined),
   mockIdbDeletePendingOp: vi.fn().mockResolvedValue(undefined),
   mockIdbGetStats: vi.fn().mockResolvedValue({ cacheCount: 0, pendingCount: 0, cacheSize: 0 }),
 
@@ -74,7 +76,8 @@ vi.mock('../storage/indexedDbService', () => ({
     deleteCache: (...args: unknown[]) => mockIdbDeleteCache(...args),
     clearCacheByPrefix: (...args: unknown[]) => mockIdbClearCacheByPrefix(...args),
     addPendingOperation: (...args: unknown[]) => mockIdbAddPendingOp(...args),
-    getPendingOperationsByEntity: (...args: unknown[]) => mockIdbGetPendingByEntity(...args),
+    getUnsentOperations: (...args: unknown[]) => mockIdbGetPendingByEntity(...args),
+    completeCreate: (...args: unknown[]) => mockIdbCompleteCreate(...args),
     updatePendingOperation: (...args: unknown[]) => mockIdbUpdatePendingOp(...args),
     deletePendingOperation: (...args: unknown[]) => mockIdbDeletePendingOp(...args),
     getStats: (...args: unknown[]) => mockIdbGetStats(...args),
@@ -361,7 +364,7 @@ describe('UserRepository', () => {
     })
 
     it('falls back to offline creation on network error', async () => {
-      mockApiPost.mockRejectedValue(new Error('network error'))
+      mockApiPost.mockRejectedValue(AppError.network('Server not responding'))
 
       const result = await userRepository.create(createDto)
 
@@ -422,7 +425,7 @@ describe('UserRepository', () => {
 
     it('falls back to offline update on network error', async () => {
       mockMemoryGet.mockReturnValue(mockUser)
-      mockApiPut.mockRejectedValue(new Error('network failure'))
+      mockApiPut.mockRejectedValue(AppError.network('Server not responding'))
 
       const result = await userRepository.update('1', updateDto)
 
@@ -467,7 +470,7 @@ describe('UserRepository', () => {
 
     it('falls back to offline deletion on network error', async () => {
       mockMemoryGet.mockReturnValue(mockUser)
-      mockApiDelete.mockRejectedValue(new Error('network error'))
+      mockApiDelete.mockRejectedValue(AppError.network('Server not responding'))
 
       await userRepository.delete('1')
 
@@ -516,7 +519,7 @@ describe('UserRepository', () => {
       await userRepository.syncPendingOperations()
 
       expect(mockApiPost).toHaveBeenCalledWith('/users', expect.any(Object))
-      expect(mockIdbDeletePendingOp).toHaveBeenCalledWith(1)
+      expect(mockIdbCompleteCreate).toHaveBeenCalledWith(1, 'offline_123', '100')
     })
 
     it('processes update operations', async () => {
