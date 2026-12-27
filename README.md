@@ -342,14 +342,14 @@ docker compose -f docker-compose.test.yml run --build test
 
 ### Test Results
 
-Measured 2026-12-26 with `vitest run --coverage` (Node 24): **39 test files, 829 tests, all passing**.
+Measured 2026-12-28 with `vitest run --coverage` (Node 24): **41 test files, 839 tests, all passing**.
 
 | Metric | Coverage |
 |--------|----------|
-| Statements | 94.3% |
-| Branches | 89.8% |
-| Functions | 90.9% |
-| Lines | 94.8% |
+| Statements | 94.9% |
+| Branches | 89.9% |
+| Functions | 92.0% |
+| Lines | 95.3% |
 
 There are no E2E / Playwright tests yet.
 

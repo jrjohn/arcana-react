@@ -86,6 +86,7 @@ claims:
         from: src/app/data/api/apiService.ts
     tests:
       - src/app/data/api/interceptors/csrfInterceptor.test.ts
+      - src/app/data/api/apiService.interceptors.test.ts
   - id: xss
     readme: "XSS Prevention"
     wired:
@@ -141,6 +142,7 @@ claims:
         from: src/App.tsx
     tests:
       - src/app/presentation/shared/components/ErrorBoundary/ErrorBoundary.test.tsx
+      - src/App.test.tsx
 non_features:
   - readme: "The last writer wins"
     reason: Known-gap disclosure, not a feature claim
