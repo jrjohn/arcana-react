@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.2](https://github.com/jrjohn/arcana-react/compare/v1.3.1...v1.3.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** update dependency jrjohn/arcana-arch-qube to v0.8.1 ([#351](https://github.com/jrjohn/arcana-react/issues/351)) ([9b181b5](https://github.com/jrjohn/arcana-react/commit/9b181b5f8eebd44bbe1a99a8482f2ea61c8aa9d2))
+
 ## [1.3.1](https://github.com/jrjohn/arcana-react/compare/v1.3.0...v1.3.1) (2026-12-26)
 
 
