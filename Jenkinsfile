@@ -80,7 +80,12 @@ pipeline {
         stage("Lint") {
             // Blocking. Same image as the tests, so the next stage reuses it.
             steps {
-                sh "docker compose -f docker-compose.test.yml run --rm --build test npm run lint"
+                sh '''
+                    C="react-app-lint-$(printf '%s' "${BRANCH_NAME}-${BUILD_NUMBER}" | tr -c 'A-Za-z0-9_.-' '-')"
+                    trap 'docker rm -fv "$C" >/dev/null 2>&1 || true' EXIT
+                    trap 'exit 143' TERM INT HUP
+                    docker compose -f docker-compose.test.yml run --rm --name "$C" --build test npm run lint
+                '''
             }
         }
 
@@ -97,14 +102,16 @@ pipeline {
                     # Branch in the name: BUILD_NUMBER restarts at 1 on every branch, so concurrent builds of
                     # two branches shared this name and one's `docker rm -f` removed the other's container.
                     C="react-app-test-$(printf '%s' "${BRANCH_NAME}-${BUILD_NUMBER}" | tr -c 'A-Za-z0-9_.-' '-')"
-                    docker rm -f "$C" 2>/dev/null || true
+                    trap 'docker rm -fv "$C" >/dev/null 2>&1 || true' EXIT
+                    trap 'exit 143' TERM INT HUP
+                    docker rm -fv "$C" 2>/dev/null || true
                     set +e
                     docker compose -f docker-compose.test.yml run --build --name "$C" test
                     rc=$?
                     set -e
                     rm -rf coverage && mkdir -p coverage
                     docker cp "$C":/app/coverage/. coverage/ || true
-                    docker rm -f "$C" 2>/dev/null || true
+                    docker rm -fv "$C" 2>/dev/null || true
                     exit $rc
                 '''
             }
@@ -231,7 +238,9 @@ pipeline {
                     # at once used the same name and one's `docker rm -f` deleted the other's container
                     # (arcana-ios PR-14/PR-15, 2026-09-30: "destination ...:/src must be a directory").
                     C="arcana-arch-qube-react-$(printf '%s' "${BRANCH_NAME}-${BUILD_NUMBER}" | tr -c 'A-Za-z0-9_.-' '-')"
-                    docker rm -f "$C" 2>/dev/null || true
+                    trap 'docker rm -fv "$C" >/dev/null 2>&1 || true' EXIT
+                    trap 'exit 143' TERM INT HUP
+                    docker rm -fv "$C" 2>/dev/null || true
                     docker create --name "$C" --network devops_default \
                         -v /src -v /output \
                         "$IMG" scan /src --framework react --no-ai \
@@ -245,7 +254,7 @@ pipeline {
                     rc=$?
                     set -e
                     docker cp "$C":/output/. arch-qube-reports/ 2>/dev/null || true
-                    docker rm -f "$C" 2>/dev/null || true
+                    docker rm -fv "$C" 2>/dev/null || true
                     exit $rc
                 '''
             }
