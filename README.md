@@ -4,7 +4,7 @@
 
 [![React](.github/badges/react-19-3-1-61dafb-e01a63b2.svg)](https://react.dev/)
 [![TypeScript](.github/badges/typescript-6-0-3-3178c6-eda2b83b.svg)](https://www.typescriptlang.org/)
-[![Vite](.github/badges/vite-8-4-5-646cff-a66e2c7c.svg)](https://vitejs.dev/)
+[![Vite](.github/badges/vite-8-4-6-646cff-e1c51aa9.svg)](https://vitejs.dev/)
 
 <!-- agent-managed badges START -->
 <p align="center">
