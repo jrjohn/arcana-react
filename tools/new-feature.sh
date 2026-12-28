@@ -14,7 +14,7 @@
 #   presentation/features/invoices/viewmodels/invoiceListViewModel.ts (+test)   Input/Output/Effect hook
 #   presentation/features/invoices/invoice-list/InvoiceListComponent.tsx (+test)
 # and edits the anchors: core/di/container.ts (token + ServiceMap), core/di/serviceConfig.ts
-# (the only binding of the Impl), core/di/DIProvider.tsx + index.ts (useInvoiceService),
+# (the only binding of the Impl), core/di/diContext.ts + index.ts (useInvoiceService),
 # core/navigation/navGraph.ts (Routes.INVOICES), routes/index.tsx (lazy route).
 # Every anchor must match exactly once, or the script stops before writing anything.
 set -euo pipefail
@@ -36,7 +36,7 @@ FEAT="src/app/presentation/features/${PLURAL}"
 A=src/app
 CONTAINER=$A/core/di/container.ts
 CONFIG=$A/core/di/serviceConfig.ts
-PROVIDER=$A/core/di/DIProvider.tsx
+HOOKS=$A/core/di/diContext.ts
 DIINDEX=$A/core/di/index.ts
 NAV=$A/core/navigation/navGraph.ts
 ROUTES=src/routes/index.tsx
@@ -55,8 +55,8 @@ need $CONTAINER "^import type \\{ UserService \\} from '\\@\\/app\\/domain\\/ser
 need $CONFIG "^import \\{ userService \\} from '\\@\\/app\\/data\\/services\\/impl\\/userServiceImpl'\$"
 need $CONFIG "^  container\\.register\\(ServiceTokens\\.UserService, userService\\)\$"
 need $CONFIG "^  container\\.register\\(ServiceTokens\\.UserService, mocks\\.userService \\?\\? userService\\)\$"
-need $PROVIDER "^export function useUserService\\(\\) \\{\$"
-need $DIINDEX "useUserService \\} from '.\\/DIProvider'\$"
+need $HOOKS "^export function useUserService\\(\\) \\{\$"
+need $DIINDEX "useUserService \\} from '.\\/diContext'\$"
 need $NAV "^  HOME: '\\/home',\$"
 need $ROUTES "^        \\{\\/\\* Projects Feature \\(Placeholder\\) \\*\\/\\}\$"
 need $ROUTES "^\\/\\/ Loading Wrapper with Error Boundary\$"
@@ -862,7 +862,7 @@ pe "s#^(import type \\{ UserService \\} from '\\@/app/domain/services/userServic
 pe "s#^(import \\{ userService \\} from '\\@/app/data/services/impl/userServiceImpl'\\n)#\$1import { ${CAMEL}Service } from '\\@/app/data/services/impl/${CAMEL}ServiceImpl'\\n#m" $CONFIG
 pe "s#^(  container\\.register\\(ServiceTokens\\.UserService, userService\\)\\n)#\$1  container.register(ServiceTokens.${NAME}Service, ${CAMEL}Service)\\n#m" $CONFIG
 pe "s#^(  container\\.register\\(ServiceTokens\\.UserService, mocks\\.userService \\?\\? userService\\)\\n)#\$1  container.register(ServiceTokens.${NAME}Service, ${CAMEL}Service)\\n#m" $CONFIG
-cat >> $PROVIDER <<EOF
+cat >> $HOOKS <<EOF
 
 /**
  * Resolve the ${NAME}Service from the DI container
@@ -871,8 +871,8 @@ export function use${NAME}Service() {
   return useService(ServiceTokens.${NAME}Service)
 }
 EOF
-echo "  ~ $PROVIDER"
-pe "s#useUserService \\} from './DIProvider'#useUserService, use${NAME}Service } from './DIProvider'#" $DIINDEX
+echo "  ~ $HOOKS"
+pe "s#useUserService \\} from './diContext'#useUserService, use${NAME}Service } from './diContext'#" $DIINDEX
 pe "s#^(  HOME: '/home',\\n)#\$1\\n  // ${NAME}s\\n  ${UPPER}S: '/${PLURAL}',\\n#m" $NAV
 pe "s#^(// =+\\n// Loading Wrapper with Error Boundary\\n)#const ${NAME}ListComponent = lazy(() =>\\n  import('\\@presentation/features/${PLURAL}/${KEBAB}-list/${NAME}ListComponent').then((m) => ({\\n    default: m.${NAME}ListComponent,\\n  }))\\n)\\n\\n\$1#m" $ROUTES
 pe "s#^(        \\{/\\* Projects Feature \\(Placeholder\\) \\*/\\}\\n)#        {/* ${NAME}s Feature */}\\n        <Route\\n          path=\"${PLURAL}\"\\n          element={\\n            <LazyWrapper>\\n              <${NAME}ListComponent />\\n            </LazyWrapper>\\n          }\\n        />\\n\\n\$1#m" $ROUTES

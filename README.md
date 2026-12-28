@@ -330,7 +330,7 @@ npm run dev
 | `npm test` | Run tests (watch mode) |
 | `npm run test:run` | Run tests once |
 | `npm run test:coverage` | Run tests with coverage |
-| `npm run lint` | Lint code |
+| `npm run lint` | Lint code; Jenkins fails the build on an error |
 
 ## Testing
 

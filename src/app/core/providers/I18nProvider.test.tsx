@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { I18nProvider, useI18n, useTranslation } from './I18nProvider'
+import { I18nProvider } from './I18nProvider'
+import { useI18n, useTranslation } from './i18nContext'
 
 // Test component that uses the i18n context
 function TestComponent() {
