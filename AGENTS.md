@@ -35,7 +35,7 @@ All paths under `src/app/` unless noted. Aliases: `@/` = `src/`, `@core/`, `@dom
 | Layer | Path | Contains | May depend on |
 |---|---|---|---|
 | Entry | `src/main.tsx`, `src/App.tsx`, `src/routes/index.tsx` | bootstrap, providers, lazy routes | core, presentation components |
-| Core / DI | `core/di/` (`container.ts`, `serviceConfig.ts`, `DIProvider.tsx`), `core/providers/`, `core/navigation/navGraph.ts`, `core/constants/` | `ServiceTokens` + `ServiceMap`, the composition root, `useXService()` hooks, auth/i18n/theme providers, `Routes` constants | domain; `core/di/serviceConfig.ts` is the only file that imports `data/services/impl/` |
+| Core / DI | `core/di/` (`container.ts`, `serviceConfig.ts`, `DIProvider.tsx`, `diContext.ts`), `core/providers/`, `core/navigation/navGraph.ts`, `core/constants/` | `ServiceTokens` + `ServiceMap`, the composition root, `useXService()` hooks, auth/i18n/theme providers, `Routes` constants | domain; `core/di/serviceConfig.ts` is the only file that imports `data/services/impl/` |
 | Presentation | `presentation/features/<feature>/<screen>/XComponent.tsx`, `presentation/features/<feature>/viewmodels/xViewModel.ts`, `presentation/layout/`, `presentation/shared/components/` | components render `output` and call `dispatch(input)`; ViewModel hooks own state (`useReducer`) and effects | domain types, `@/app/core/di` hooks, core providers/navigation — **never** `data/` |
 | Domain | `domain/entities/x.model.ts`, `domain/services/xService.ts`, `domain/validators/` | entities + DTOs, service interfaces + `ServiceResult<T>`, validators, `networkStatusService`, `sanitizationService` | nothing outside `domain/` |
 | Data | `data/services/impl/xServiceImpl.ts`, `data/repositories/xRepository.ts`, `data/mappers/`, `data/storage/` (memory, LRU, IndexedDB), `data/api/` (axios + interceptors), `data/sync/` | service implementations, repositories doing memory → LRU → IndexedDB → API with offline pending ops, API DTO mappers | domain, `core/constants` |
@@ -103,12 +103,11 @@ Run these, in this order, and paste the last line of each into your summary:
 tools/arch-check.sh            # must print "arch-check: PASS"
 npm ci && npm run build        # tsc -b && vite build — what Dockerfile.ci runs in Jenkins "Docker Compose Build"
 npx vitest run --coverage      # Jenkins "Unit Tests" (docker-compose.test.yml)
-npx eslint <files you changed> # not a CI stage; add no new errors (see below)
+npm run lint                   # Jenkins "Lint"; must report no error
 ```
 
-`npm run lint` is not a CI stage and the template starts with 15 errors (mostly
-`react-refresh/only-export-components` on the `useXService()` hooks in `DIProvider.tsx`);
-`new-feature.sh` adds one more of that same kind per feature. Any other new error is yours.
+A file exports either components or hooks and contexts, never both (`react-refresh`): the hooks
+live in `diContext.ts`, `authContext.ts`, `i18nContext.ts` and `themeContext.ts`.
 
 Without a local Node toolchain, run the identical lanes in Docker:
 `docker compose -f docker-compose.test.yml run --build --rm test` (tests; exits non-zero on

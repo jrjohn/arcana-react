@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { useTheme } from '@core/providers/ThemeProvider'
-import { useI18n } from '@core/providers/I18nProvider'
+import { useTheme } from '@core/providers/themeContext'
+import { useI18n } from '@core/providers/i18nContext'
 import { APP_CONSTANTS } from '@core/constants/app.constants'
 import './RightPanel.scss'
 

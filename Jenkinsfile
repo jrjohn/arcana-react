@@ -77,6 +77,13 @@ pipeline {
             }
         }
 
+        stage("Lint") {
+            // Blocking. Same image as the tests, so the next stage reuses it.
+            steps {
+                sh "docker compose -f docker-compose.test.yml run --rm --build test npm run lint"
+            }
+        }
+
         stage("Unit Tests") {
             steps {
                 // Run tests in a NAMED (non --rm) container so coverage can be copied
@@ -121,13 +128,15 @@ pipeline {
                         // Parsed with grep/cut (no jq — the built-in agent's sh lacks it).
                         sh '''
                             set -e
+                            # Not in the log, and to curl through stdin: arguments are visible to other processes.
+                            set +x
                             TOKEN="${SONAR_AUTH_TOKEN:-$SONAR_TOKEN}"
                             RT=.scannerwork/report-task.txt
                             [ -f "$RT" ] || { echo "report-task.txt missing"; exit 1; }
                             CE_TASK_ID=$(grep '^ceTaskId=' "$RT" | cut -d= -f2-)
                             ANALYSIS_ID=""
                             for i in $(seq 1 60); do
-                                RESP=$(curl -s -u "$TOKEN:" "$SONAR_HOST_URL/api/ce/task?id=$CE_TASK_ID")
+                                RESP=$(printf 'user = "%s:"\\n' "$TOKEN" | curl -s -K - "$SONAR_HOST_URL/api/ce/task?id=$CE_TASK_ID")
                                 ST=$(echo "$RESP" | grep -o '"status":"[A-Z_]*"' | head -1 | cut -d'"' -f4)
                                 echo "  CE status: ${ST:-?} (try $i)"
                                 if [ "$ST" = "SUCCESS" ]; then ANALYSIS_ID=$(echo "$RESP" | grep -o '"analysisId":"[^"]*"' | head -1 | cut -d'"' -f4); break;
@@ -135,7 +144,7 @@ pipeline {
                                 sleep 5
                             done
                             [ -n "$ANALYSIS_ID" ] || { echo "CE timeout"; exit 1; }
-                            GATE=$(curl -s -u "$TOKEN:" "$SONAR_HOST_URL/api/qualitygates/project_status?analysisId=$ANALYSIS_ID")
+                            GATE=$(printf 'user = "%s:"\\n' "$TOKEN" | curl -s -K - "$SONAR_HOST_URL/api/qualitygates/project_status?analysisId=$ANALYSIS_ID")
                             GST=$(echo "$GATE" | grep -o '"status":"[A-Z]*"' | head -1 | cut -d'"' -f4)
                             echo "Quality gate: ${GST:-UNKNOWN}"
                             if [ "$GST" != "OK" ]; then echo "$GATE"; exit 1; fi

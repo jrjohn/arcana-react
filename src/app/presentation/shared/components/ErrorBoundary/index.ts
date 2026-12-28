@@ -1,1 +1,3 @@
-export { ErrorBoundary, withErrorBoundary, useErrorHandler } from './ErrorBoundary'
+export { ErrorBoundary } from './ErrorBoundary'
+export { withErrorBoundary } from './withErrorBoundary'
+export { useErrorHandler } from './useErrorHandler'

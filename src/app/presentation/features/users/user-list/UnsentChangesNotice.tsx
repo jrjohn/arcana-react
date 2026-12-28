@@ -1,4 +1,4 @@
-import { useI18n } from '@core/providers/I18nProvider'
+import { useI18n } from '@core/providers/i18nContext'
 import type { UnsentUserChanges } from '@/app/domain/entities/unsent-changes.model'
 
 interface UnsentChangesNoticeProps {

@@ -1,24 +1,6 @@
-import { createContext, useContext, useState, useCallback, useEffect, useMemo, type ReactNode } from 'react'
+import { useState, useCallback, useEffect, useMemo, type ReactNode } from 'react'
 import { APP_CONSTANTS } from '@core/constants/app.constants'
-
-// =============================================================================
-// Types
-// =============================================================================
-
-export type Theme = 'light' | 'dark'
-
-interface ThemeContextType {
-  theme: Theme
-  isDarkMode: boolean
-  toggleTheme: () => void
-  setTheme: (theme: Theme) => void
-}
-
-// =============================================================================
-// Context
-// =============================================================================
-
-const ThemeContext = createContext<ThemeContextType | null>(null)
+import { ThemeContext, type Theme, type ThemeContextType } from './themeContext'
 
 // =============================================================================
 // Helper Functions
@@ -94,16 +76,4 @@ export function ThemeProvider({ children }: Readonly<ThemeProviderProps>) {
       {children}
     </ThemeContext.Provider>
   )
-}
-
-// =============================================================================
-// Hook
-// =============================================================================
-
-export function useTheme(): ThemeContextType {
-  const context = useContext(ThemeContext)
-  if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider')
-  }
-  return context
 }

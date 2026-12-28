@@ -7,7 +7,7 @@
 // =============================================================================
 
 import { Link } from 'react-router-dom'
-import { useI18n } from '@core/providers/I18nProvider'
+import { useI18n } from '@core/providers/i18nContext'
 import { useUserListViewModel } from '../viewmodels/userListViewModel'
 import { UnsentChangesNotice } from './UnsentChangesNotice'
 import type { User } from '@/app/domain/entities/user.model'

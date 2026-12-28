@@ -1,5 +1,5 @@
-import { useI18n } from '@core/providers/I18nProvider'
-import { useAuth } from '@core/providers/AuthProvider'
+import { useI18n } from '@core/providers/i18nContext'
+import { useAuth } from '@core/providers/authContext'
 import { Link } from 'react-router-dom'
 import './HomeComponent.scss'
 

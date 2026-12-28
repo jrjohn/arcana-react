@@ -10,7 +10,7 @@ import { Component, type ErrorInfo, type ReactNode } from 'react'
 /**
  * Error Boundary Props
  */
-interface ErrorBoundaryProps {
+export interface ErrorBoundaryProps {
   children: ReactNode
   fallback?: ReactNode | ((error: Error, reset: () => void) => ReactNode)
   onError?: (error: Error, errorInfo: ErrorInfo) => void
@@ -175,33 +175,4 @@ function DefaultErrorFallback({ error, level, onReset }: Readonly<DefaultErrorFa
       </button>
     </div>
   )
-}
-
-/**
- * HOC for wrapping components with error boundary
- */
-export function withErrorBoundary<P extends object>(
-  WrappedComponent: React.ComponentType<P>,
-  errorBoundaryProps?: Omit<ErrorBoundaryProps, 'children'>
-) {
-  const displayName = WrappedComponent.displayName || WrappedComponent.name || 'Component'
-
-  const ComponentWithErrorBoundary = (props: P) => (
-    <ErrorBoundary {...errorBoundaryProps}>
-      <WrappedComponent {...props} />
-    </ErrorBoundary>
-  )
-
-  ComponentWithErrorBoundary.displayName = `withErrorBoundary(${displayName})`
-
-  return ComponentWithErrorBoundary
-}
-
-/**
- * Hook for programmatically throwing errors to be caught by ErrorBoundary
- */
-export function useErrorHandler(): (error: Error) => void {
-  return (error: Error) => {
-    throw error
-  }
 }

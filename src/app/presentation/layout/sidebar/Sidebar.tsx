@@ -7,8 +7,8 @@
 
 import { useState, useCallback, useMemo } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { useAuth } from '@core/providers/AuthProvider'
-import { useI18n } from '@core/providers/I18nProvider'
+import { useAuth } from '@core/providers/authContext'
+import { useI18n } from '@core/providers/i18nContext'
 import {
   buildNavigation,
   isChildRouteActive,

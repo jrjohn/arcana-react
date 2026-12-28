@@ -4,7 +4,8 @@
 
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { DIProvider, useDIContainer, useService, useUserService } from './DIProvider'
+import { DIProvider } from './DIProvider'
+import { useDIContainer, useService, useUserService } from './diContext'
 import { DIContainer, ServiceTokens } from './container'
 import type { UserService } from '@/app/domain/services/userService'
 

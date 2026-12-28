@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuth } from '@core/providers/AuthProvider'
-import { useI18n, type LanguageConfig } from '@core/providers/I18nProvider'
+import { useAuth } from '@core/providers/authContext'
+import { useI18n, type LanguageConfig } from '@core/providers/i18nContext'
 import './Header.scss'
 
 interface HeaderProps {

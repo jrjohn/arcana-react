@@ -7,7 +7,7 @@
 // =============================================================================
 
 import { useParams, Link } from 'react-router-dom'
-import { useI18n } from '@core/providers/I18nProvider'
+import { useI18n } from '@core/providers/i18nContext'
 import { useUserFormViewModel } from '../viewmodels/userFormViewModel'
 import type { UserValidationErrors } from '@/app/domain/entities/user.model'
 import './UserFormComponent.scss'

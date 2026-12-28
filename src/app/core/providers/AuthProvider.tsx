@@ -1,28 +1,6 @@
-import { createContext, useContext, useState, useCallback, useEffect, useMemo, type ReactNode } from 'react'
+import { useState, useCallback, useEffect, useMemo, type ReactNode } from 'react'
 import { APP_CONSTANTS } from '@core/constants/app.constants'
-
-// =============================================================================
-// Types
-// =============================================================================
-
-export interface CurrentUser {
-  id: string
-  email: string
-  firstName: string
-  lastName: string
-  avatar?: string
-  role: 'Admin' | 'User' | 'Guest'
-  status: 'online' | 'away' | 'busy' | 'offline'
-}
-
-interface AuthContextType {
-  currentUser: CurrentUser | null
-  isAuthenticated: boolean
-  token: string | null
-  login: (email: string, password: string) => Promise<void>
-  logout: () => void
-  updateUser: (user: Partial<CurrentUser>) => void
-}
+import { AuthContext, type CurrentUser, type AuthContextType } from './authContext'
 
 // =============================================================================
 // Mock User Data
@@ -39,12 +17,6 @@ const MOCK_USER: CurrentUser = {
 }
 
 const MOCK_TOKEN = 'mock-jwt-token-12345'
-
-// =============================================================================
-// Context
-// =============================================================================
-
-const AuthContext = createContext<AuthContextType | null>(null)
 
 // =============================================================================
 // Helper Functions
@@ -132,16 +104,4 @@ export function AuthProvider({ children }: Readonly<AuthProviderProps>) {
       {children}
     </AuthContext.Provider>
   )
-}
-
-// =============================================================================
-// Hook
-// =============================================================================
-
-export function useAuth(): AuthContextType {
-  const context = useContext(AuthContext)
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider')
-  }
-  return context
 }
