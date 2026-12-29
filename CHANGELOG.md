@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.4](https://github.com/jrjohn/arcana-react/compare/v1.3.3...v1.3.4) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** update dependency jrjohn/arcana-arch-qube to v0.8.4 ([#358](https://github.com/jrjohn/arcana-react/issues/358)) ([0e02bb3](https://github.com/jrjohn/arcana-react/commit/0e02bb3775b376bba379456a02b2825b2b5c30e0))
+* **deps:** update dependency typescript-eslint to v8.79.0 ([#359](https://github.com/jrjohn/arcana-react/issues/359)) ([5ef9555](https://github.com/jrjohn/arcana-react/commit/5ef95552b7f834380681f54043cee2667b8938ae))
+
 ## [1.3.3](https://github.com/jrjohn/arcana-react/compare/v1.3.2...v1.3.3) (2026-12-28)
 
 
